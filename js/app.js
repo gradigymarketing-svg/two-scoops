@@ -1,7 +1,7 @@
 import { loadBackend } from './backend.js';
 import { $, $$, esc, sha256 } from './util.js';
 import { mountWelcome } from './views/welcome.js';
-import { mountAuth } from './views/auth.js';
+import { mountAuth, mountVerify } from './views/auth.js';
 import { mountHome } from './views/home.js';
 import { mountHub, mountPlay } from './views/games.js';
 import { mountChat } from './views/chat.js';
@@ -225,6 +225,10 @@ async function boot() {
     return;
   }
   if (!S.b.hasAccount()) await new Promise(res => mountAuth(app, S.b, res));
+  if (!S.b.isVerified()) {
+    try { await S.b.syncVerified(); /* maybe verified in another tab */ } catch (e) { console.warn(e); }
+    if (!S.b.isVerified()) await new Promise(res => mountVerify(app, S.b, res));
+  }
   S.uid = S.b.uid;
   window.__scoops = { S }; // handy for debugging in dev tools
   S.me.name = S.b.kv.get('name') || '';

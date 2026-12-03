@@ -35,6 +35,15 @@ const backend = {
   // --- accounts ---
   hasAccount() { return !!(auth.currentUser && !auth.currentUser.isAnonymous); },
   email() { return auth.currentUser ? auth.currentUser.email || '' : ''; },
+  isVerified() { return !!(auth.currentUser && auth.currentUser.emailVerified); },
+  resendVerification() { return sendEmailVerification(auth.currentUser); },
+  // re-read the account and refresh the token so the database rules see email_verified
+  async syncVerified() { return this.refreshVerified(); },
+  async refreshVerified() {
+    await auth.currentUser.reload();
+    await auth.currentUser.getIdToken(true);
+    return auth.currentUser.emailVerified;
+  },
   async signUp(email, password) {
     const u = auth.currentUser;
     if (u && u.isAnonymous) {

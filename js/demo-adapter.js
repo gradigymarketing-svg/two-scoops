@@ -68,6 +68,10 @@ const backend = {
   // --- mock accounts (demo only: skipped unless ?auth is in the URL) ---
   hasAccount() { return !!session.get('demo_email') || !new URLSearchParams(location.search).has('auth'); },
   email() { return session.get('demo_email') || ''; },
+  isVerified() { return !new URLSearchParams(location.search).has('auth') || !!session.get('demo_verified'); },
+  async resendVerification() { return true; },
+  async syncVerified() { return backend.isVerified(); },
+  async refreshVerified() { session.set('demo_verified', '1'); return true; }, // demo: pretend the link was clicked
   _accts() { try { return JSON.parse(localStorage.getItem('ts_demo_accts') || '{}'); } catch { return {}; } },
   async signUp(email, password) {
     const a = backend._accts();
