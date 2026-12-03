@@ -122,3 +122,7 @@ Export your list: Realtime Database → `users` → ⋮ → Export JSON, then
 `python3 tools/emails-to-csv.py users.json > list.csv` (opted-in only; add `--all` for every account). Import the CSV into Brevo or Mailchimp. Only email people who ticked the box.
 
 Demo mode skips the sign-in screen; add `?auth` to the URL to see it.
+
+## Plus passes (free taste of Plus)
+
+Late Night's **Steamy** level needs Plus. Every couple gets a **free Plus hour a day**, and every 7 days of shared streak earns a **24-hour pass**. A pass belongs to the room, so when one partner starts it both unlock. Passes are stored at `rooms/<room>/pass/<id>`, are write-once, and the rules cap their length. They are written from the app, so they are a soft gate; paid Plus will use a flag only your server can write. No ads yet: opt-in rewarded ads are planned for later (see the monetization plan).
