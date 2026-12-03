@@ -1,10 +1,39 @@
 import { esc, mascot, daysBetween, nextMonthiversary, nextMilestone } from '../util.js';
 import { GAMES } from '../decks.js';
+import { MOODS, MOOD_BY_ID, cycleInfo } from '../cycle.js';
+import { daysUntil } from './ours.js';
 
 export function mountHome(el, ctx) {
   const { S, b, base, me } = ctx;
-  let play = null, stats = null;
+  let play = null, stats = null, moods = null, events = null, theirCare = null, myCyc = null;
   const offs = [];
+
+  const today = new Date().toDateString();
+  function moodCard(partner) {
+    const m = (moods || {})[me], pm = partner ? (moods || {})[partner.uid] : null;
+    const fresh = x => x && new Date(x.ts).toDateString() === today ? x : null;
+    const mine = fresh(m), theirs = fresh(pm);
+    return `<section class="card mood">
+      <h3>How are you feeling?</h3>
+      <div class="chips left" id="moods">${MOODS.map(([id, e, l]) => `<button class="chipbtn ${mine && mine.v === id ? 'on' : ''}" data-v="${id}" title="${l}">${e}</button>`).join('')}</div>
+      ${theirs && MOOD_BY_ID[theirs.v] ? `<p class="muted tiny" style="margin-top:8px">${esc(partner.name)} is feeling ${MOOD_BY_ID[theirs.v][1]} ${MOOD_BY_ID[theirs.v][2].toLowerCase()} today</p>` : ''}
+    </section>`;
+  }
+  function nextDate() {
+    const list = [];
+    Object.values(events || {}).forEach(e => list.push({ title: e.title, left: daysUntil(e.date, e.yearly), ok: e.yearly || daysUntil(e.date, false) >= 0 }));
+    if (S.meta.startDate) list.push({ title: 'Our anniversary', left: daysUntil(S.meta.startDate, true), ok: true });
+    const n = list.filter(x => x.ok && x.left <= 30).sort((a, b) => a.left - b.left)[0];
+    return n ? `<a class="banner" href="#/ours">🎂 ${esc(n.title)} ${n.left === 0 ? 'is <b>today</b>!' : `in <b>${n.left}</b> day${n.left === 1 ? '' : 's'}`}</a>` : '';
+  }
+  function careBanner() {
+    const mine = cycleInfo(myCyc);
+    const info = theirCare && theirCare.phase ? theirCare : mine;
+    if (!info || !(info.phase === 'pms' || info.phase === 'period' || info.daysToNext <= 3)) return '';
+    const label = info.phase === 'period' ? 'Period days' : info.phase === 'pms' ? 'PMS window' : 'Period due soon';
+    const tail = theirCare && theirCare.phase ? 'Tap to see how to help' : 'Be gentle with yourself';
+    return `<a class="banner care" href="#/care">🌸 ${label}. ${tail}</a>`;
+  }
 
   function inviteUrl() {
     return location.origin + location.pathname + '?join=' + S.room;
@@ -48,11 +77,17 @@ export function mountHome(el, ctx) {
 
     ${live ? `<a class="banner" href="#/play/${play.game}">${GAMES[play.game].emoji} ${esc(partner.name)} is playing ${esc(GAMES[play.game].title)}. <b>Join</b></a>` : ''}
 
+    ${careBanner()}
+    ${moodCard(partner)}
+    ${nextDate()}
+
     <section class="tiles">
       <a class="tile pink" href="#/games"><span>🎮</span><b>Play</b><small>5 couple games</small></a>
       <a class="tile mint" href="#/snap"><span>📸</span><b>Daily Scoop</b><small>Post to unlock theirs</small></a>
       <a class="tile vanilla" href="#/chat"><span>💬</span><b>Chat</b><small>Just for two</small></a>
       <a class="tile grape" href="#/wheel"><span>🎡</span><b>Date Wheel</b><small>Can't decide?</small></a>
+      <a class="tile rose" href="#/care"><span>🌸</span><b>Care</b><small>Period support, private</small></a>
+      <a class="tile peach" href="#/ours"><span>💌</span><b>Ours</b><small>Notes, bucket list, dates</small></a>
     </section>
 
     <button class="btn poke" id="poke" ${partner ? '' : 'disabled'}>💗 Thinking of you</button>
@@ -66,6 +101,10 @@ export function mountHome(el, ctx) {
       if (navigator.share) { try { await navigator.share(data); } catch { /* cancelled */ } }
       else { try { await navigator.clipboard.writeText(data.text + ' ' + data.url); ctx.toast('Invite copied'); } catch { ctx.toast(S.room); } }
     });
+    el.querySelector('#moods')?.addEventListener('click', async e => {
+      const v = e.target.closest('button')?.dataset.v; if (!v) return;
+      await b.set(`${base}/mood/${me}`, { v, ts: Date.now() });
+    });
     el.querySelector('#bot')?.addEventListener('click', () => b.addBot(S.room));
     el.querySelector('#poke')?.addEventListener('click', async e => {
       await b.set(`${base}/poke`, { from: me, ts: Date.now() });
@@ -76,7 +115,19 @@ export function mountHome(el, ctx) {
 
   offs.push(b.on(`${base}/play`, p => { play = p; render(); }));
   offs.push(b.on(`${base}/stats`, s => { stats = s; render(); }));
-  offs.push(ctx.watchState(render));
+  offs.push(b.on(`${base}/mood`, m => { moods = m; render(); }));
+  offs.push(b.on(`${base}/events`, v => { events = v; render(); }));
+  let careOff = null, careId = null;
+  const watchCare = () => {
+    const id = ctx.partnerUid();
+    if (id === careId) return;
+    careId = id; if (careOff) careOff();
+    careOff = id ? b.on(`${base}/care/${id}`, v => { theirCare = v; render(); }) : null;
+  };
+  offs.push(b.on(`${base}/cycle/${me}`, v => { myCyc = v; render(); }));
+  watchCare();
+  offs.push(() => careOff && careOff());
+  offs.push(ctx.watchState(() => { watchCare(); render(); }));
   render();
   return () => offs.forEach(f => f());
 }

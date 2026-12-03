@@ -77,7 +77,7 @@ export function mountWelcome(root, ctx, onEnter) {
       const code = mode === 'join' ? await joinRoom(b, $('#code').value, profile) : await createRoom(b, profile);
       b.kv.set('name', name); b.kv.set('avatar', avatar);
       S.me = { name, avatar };
-      history.replaceState(null, '', location.pathname);
+      history.replaceState(null, '', location.pathname + (new URLSearchParams(location.search).has('demo') ? '?demo' : ''));
       await onEnter(code);
     } catch (e) {
       err.textContent = e.message || String(e); err.hidden = false; $('#go').disabled = false;
