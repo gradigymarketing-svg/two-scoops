@@ -115,7 +115,7 @@ const backend = {
   },
 
   addBot(room) {
-    setp(`rooms/${room}/members/${BOT}`, { name: 'Vanilla', avatar: '🍦', joinedAt: Date.now() + 1, bot: true });
+    setp(`rooms/${room}/members/${BOT}`, { name: 'Vanilla', avatar: '🍦', gender: 'f', joinedAt: Date.now() + 1, bot: true });
     // sample shared care summary so the demo shows the supporter view
     const ago = n => { const d = new Date(); d.setDate(d.getDate() - n); const p = x => String(x).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
     const nx = new Date(); nx.setDate(nx.getDate() + 4);
