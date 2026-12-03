@@ -246,3 +246,10 @@ input[type=date], input[type=number], input[type=text] { max-width: 100%; box-si
 .trophies { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 .trophy { background: #F8EEDF; border-radius: 14px; padding: 10px; text-align: center; opacity: .55; }
 .trophy.on { background: #FFF3C9; opacity: 1; } .trophy span { font-size: 26px; display: block; } .trophy b { font-size: 13px; display: block; } .trophy small { font-size: 10px; color: var(--muted); }
+
+/* auth */
+.consent{display:flex;gap:10px;align-items:flex-start;margin:14px 0 6px;font-size:.92rem;line-height:1.35;cursor:pointer}
+.consent input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--pink,#ff6b9d)}
+.consent em{opacity:.65;font-style:normal;font-size:.85em}
+#msg.err{color:#c0392b}#msg.ok{color:#2e8b57}
+.center a{color:inherit;text-decoration:underline}
