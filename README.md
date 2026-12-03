@@ -101,3 +101,11 @@ database.rules.json   security rules (paste into Firebase console)
 **Ours 💌** – love-note jar (sealed until opened), shared bucket list, special dates / anniversaries, deep-talk questions, plus a daily mood check-in on Home.
 
 After pulling these changes, **re-publish `database.rules.json`** in Firebase console → Realtime Database → Rules (new nodes: cycle, care, carerun, bucket, events, nudge, notes, opened, mood).
+
+## Late Night + levels (new)
+
+**Late Night 🌶️** (`#/spicy`, 18+ gate): a heat dial (Flirty / Spicy / Steamy) where each partner secretly picks a limit and games use the *lower* of the two; "Sorbet" stop word and pass-any-card everywhere. Games: Truth or Dare, Spicy Would You Rather, Never Have I Ever, Yes/No/Maybe (private answers, only mutual yes/maybe shown, a No stays hidden), Love Dice, timed Heat Challenges, and a Tonight's Plan builder. Content is playful and sensual, never graphic.
+
+**Levels ⭐** (`#/levels`): shared XP and levels, a both-active streak (one missed day is forgiven), three daily quests with a bonus, and trophies.
+
+New rules nodes to publish: `late`, `heat`, `xp`, `activity`.

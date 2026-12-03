@@ -111,6 +111,32 @@
           "$uid": {
             ".write": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists() && $uid === auth.uid"
           }
+        },
+        "late": {
+          ".read": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+          ".write": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()"
+        },
+        "heat": {
+          "$date": {
+            "$uid": {
+              ".read": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists() && ($uid === auth.uid || root.child('rooms').child($room).child('heat').child($date).child(auth.uid).exists())",
+              ".write": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists() && $uid === auth.uid"
+            }
+          }
+        },
+        "xp": {
+          ".read": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+          "$uid": {
+            ".write": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists() && $uid === auth.uid"
+          }
+        },
+        "activity": {
+          ".read": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+          "$date": {
+            "$uid": {
+              ".write": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists() && $uid === auth.uid"
+            }
+          }
         }
       }
     }
