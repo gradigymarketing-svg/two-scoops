@@ -198,6 +198,27 @@ function startBot(room) {
     }
   };
   backend.on(`${base}/snaps`, checkSnap);
+
+  // Late Night: bot sets a heat level and answers sealed cards.
+  backend.on(`${base}/heat`, async heat => {
+    const day = toDateStr();
+    const h = heat && heat[day];
+    if (h && Object.keys(h).some(u => u !== BOT) && !h[BOT]) setTimeout(() => backend.set(`${base}/heat/${day}/${BOT}`, { v: 2, ts: Date.now() }), 900);
+  });
+  backend.on(`${base}/answers`, ans => {
+    Object.entries(ans || {}).forEach(([k, v]) => {
+      if (!/^(ynm_|lwyr_|lnhie_)/.test(k) || v[BOT] || answered.has('x' + k)) return;
+      answered.add('x' + k);
+      const val = k.startsWith('ynm_') ? pick(['y', 'y', 'm', 'n']) : Math.random() < 0.5 ? 0 : 1;
+      setTimeout(() => backend.set(`${base}/answers/${k}/${BOT}`, { v: val, ts: Date.now() }), 700);
+    });
+  });
+  // keep the couple streak alive in the demo: bot is "active" whenever you are
+  backend.on(`${base}/activity`, act => {
+    const day = toDateStr();
+    const d = act && act[day];
+    if (d && Object.keys(d).some(u => u !== BOT) && !d[BOT]) setTimeout(() => backend.set(`${base}/activity/${day}/${BOT}`, { chat: true }), 600);
+  });
 }
 
 export default backend;
