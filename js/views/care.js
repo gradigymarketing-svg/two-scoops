@@ -36,19 +36,31 @@ export function mountCare(el, ctx) {
   }
 
   /* ---------- render ---------- */
+  const myGender = () => (S.members[me] || {}).gender || '';
+  async function setGender(g) {
+    const prev = S.members[me] || {};
+    await b.set(`${base}/members/${me}`, { ...prev, gender: g });
+    b.kv.set('gender', g);
+  }
   function render() {
+    const g = myGender();
+    if (!g) {
+      el.innerHTML = `<h2 class="page-title">Care 🌸</h2>
+      <section class="card"><h3>One quick thing</h3>
+        <p class="muted">So the app knows who sets up the period tracker and who sees how to help.</p>
+        <div class="seg" id="gpick"><button data-g="f">👩 Female</button><button data-g="m">👨 Male</button></div>
+        <p class="muted tiny">Female sets up period tracking. Male sees how to support her.</p></section>`;
+      el.querySelector('#gpick').addEventListener('click', async e => {
+        const v = e.target.closest('button')?.dataset.g; if (!v) return;
+        try { await setGender(v); render(); } catch (err) { ctx.toast('Could not save', '⚠️'); }
+      });
+      return;
+    }
+    tab = g === 'f' ? 'mine' : 'support';
     el.innerHTML = `
     <h2 class="page-title">Care 🌸</h2>
-    <p class="muted tiny" style="margin:0 0 4px">Period care for two. Her data stays private unless she shares it.</p>
-    <div class="seg" id="seg">
-      <button data-t="mine" class="${tab === 'mine' ? 'on' : ''}">🌸 My cycle</button>
-      <button data-t="support" class="${tab === 'support' ? 'on' : ''}">🤝 Support ${esc(ctx.partner()?.name || 'partner')}</button>
-    </div>
+    <p class="muted tiny" style="margin:0 0 4px">${g === 'f' ? 'Your cycle stays private unless you choose to share it.' : 'What your partner chooses to share, and ways to help.'}</p>
     <div id="pane">${tab === 'mine' ? mineHTML() : supportHTML()}</div>`;
-    el.querySelector('#seg').addEventListener('click', e => {
-      const t = e.target.closest('button')?.dataset.t; if (!t) return;
-      tab = t; b.kv.set('caretab', t); render();
-    });
     (tab === 'mine' ? bindMine : bindSupport)();
   }
 

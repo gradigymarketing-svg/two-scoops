@@ -12,6 +12,7 @@ const ERR = {
   'auth/network-request-failed': 'No connection. Check your internet.',
   'auth/operation-not-allowed': 'Email sign-in isn\'t switched on yet (Firebase → Authentication → Sign-in method).',
 };
+export const TERMS_VERSION = '2026-12';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 // Saves the email + consent record. Safe to call again to update the opt-in.
@@ -45,9 +46,8 @@ export function mountAuth(root, b, onDone) {
         <input id="em" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" value="${esc(lastEmail)}" required>
         ${mode !== 'reset' ? `<label class="lbl" for="pw">Password</label>
         <input id="pw" type="password" autocomplete="${mode === 'signup' ? 'new-password' : 'current-password'}" placeholder="${mode === 'signup' ? 'At least 6 characters' : 'Your password'}" required>` : ''}
-        ${mode === 'signup' ? `<label class="consent"><input type="checkbox" id="mk">
-          <span>Yes, email me reminders, tips and special offers from Two Scoops. <em>Optional. Unsubscribe any time.</em></span></label>
-        <p class="muted tiny">We use your email to keep your account safe. We never share it, and we only send you updates if you tick the box.</p>` : ''}
+        ${mode === 'signup' ? `<label class="consent"><input type="checkbox" id="tc">
+          <span>I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms &amp; Conditions</a> and <a href="terms.html#privacy" target="_blank" rel="noopener">Privacy Policy</a>, including getting reminders, tips and offers by email. <em>You can unsubscribe any time.</em></span></label>` : ''}
         <p id="msg" class="${ok ? 'ok' : 'err'}" role="alert" style="min-height:1.2em">${esc(msg)}</p>
         <button class="btn" id="go" type="submit">${{ signup: 'Create account', signin: 'Sign in', reset: 'Send reset link' }[mode]}</button>
         <p class="center tiny" style="margin-top:12px">
@@ -69,7 +69,8 @@ export function mountAuth(root, b, onDone) {
     const btn = root.querySelector('#go');
     if (!EMAIL_RE.test(email)) return render('Please enter a valid email.');
     if (mode !== 'reset' && pw.length < 6) return render('Password needs at least 6 characters.');
-    const mk = !!root.querySelector('#mk')?.checked;
+    const tc = !!root.querySelector('#tc')?.checked;
+    if (mode === 'signup' && !tc) return render('Please accept the Terms & Conditions to continue.');
     btn.disabled = true; btn.textContent = 'One sec…';
     try {
       if (mode === 'reset') {
@@ -78,7 +79,7 @@ export function mountAuth(root, b, onDone) {
       }
       if (mode === 'signup') {
         await b.signUp(email, pw);
-        await saveUserRecord(b, { email, marketingOptIn: mk });
+        await saveUserRecord(b, { email, marketingOptIn: true, termsAcceptedAt: Date.now(), termsVersion: TERMS_VERSION });
       } else {
         await b.signIn(email, pw);
         const rec = await b.get(`users/${b.uid}`);

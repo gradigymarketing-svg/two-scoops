@@ -28,6 +28,7 @@ export async function joinRoom(b, rawCode, profile) {
 export function mountWelcome(root, ctx, onEnter) {
   const { b, S } = ctx;
   let avatar = S.me.avatar || AVATARS[0];
+  let gender = b.kv.get('gender') || '';
   let mode = ctx.joinCode ? 'join' : 'create';
 
   root.innerHTML = `
@@ -39,6 +40,12 @@ export function mountWelcome(root, ctx, onEnter) {
     <div class="card">
       <label class="lbl">Your name</label>
       <input id="name" maxlength="20" placeholder="e.g. Asha" value="${esc(S.me.name)}" autocomplete="off">
+      <label class="lbl">I am</label>
+      <div class="seg" id="gender">
+        <button type="button" data-g="f" class="${gender === 'f' ? 'on' : ''}">👩 Female</button>
+        <button type="button" data-g="m" class="${gender === 'm' ? 'on' : ''}">👨 Male</button>
+      </div>
+      <p class="muted tiny" style="margin:4px 0 0">Female sets up period tracking. Male sees how to support her.</p>
       <label class="lbl">Pick your flavour</label>
       <div class="avatars" id="avatars">${AVATARS.map(a => `<button type="button" data-a="${a}" class="${a === avatar ? 'on' : ''}">${a}</button>`).join('')}</div>
       <div class="seg" id="seg">
@@ -60,6 +67,11 @@ export function mountWelcome(root, ctx, onEnter) {
     avatar = a;
     root.querySelectorAll('#avatars button').forEach(x => x.classList.toggle('on', x.dataset.a === a));
   });
+  $('#gender').addEventListener('click', e => {
+    const g = e.target.closest('button')?.dataset.g; if (!g) return;
+    gender = g;
+    root.querySelectorAll('#gender button').forEach(x => x.classList.toggle('on', x.dataset.g === g));
+  });
   $('#seg').addEventListener('click', e => {
     const m = e.target.closest('button')?.dataset.m; if (!m) return;
     mode = m;
@@ -71,12 +83,13 @@ export function mountWelcome(root, ctx, onEnter) {
     const name = $('#name').value.trim();
     const err = $('#err'); err.hidden = true;
     if (!name) { err.textContent = 'Tell us your name first 🙂'; err.hidden = false; return; }
+    if (!gender) { err.textContent = 'Please choose Female or Male 🙂'; err.hidden = false; return; }
     $('#go').disabled = true;
     try {
-      const profile = { name, avatar };
+      const profile = { name, avatar, gender };
       const code = mode === 'join' ? await joinRoom(b, $('#code').value, profile) : await createRoom(b, profile);
-      b.kv.set('name', name); b.kv.set('avatar', avatar);
-      S.me = { name, avatar };
+      b.kv.set('name', name); b.kv.set('avatar', avatar); b.kv.set('gender', gender);
+      S.me = { name, avatar, gender };
       history.replaceState(null, '', location.pathname + (() => { const q = new URLSearchParams(location.search); q.delete('join'); const t = q.toString().replace(/=(&|$)/g, '$1'); return t ? '?' + t : ''; })());
       await onEnter(code);
     } catch (e) {

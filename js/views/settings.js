@@ -5,6 +5,7 @@ import { saveUserRecord } from './auth.js';
 export function mountSettings(el, ctx) {
   const { S, b, base, me } = ctx;
   let avatar = S.me.avatar;
+  let gender = (S.members[me] || {}).gender || '';
 
   b.get(`users/${b.uid}`).then(u => { S.user = u; const c = el.querySelector('#mk'); if (c && u) c.checked = !!u.marketingOptIn; }).catch(() => {});
 
@@ -17,6 +18,11 @@ export function mountSettings(el, ctx) {
       <h3>You</h3>
       <label class="lbl">Name</label>
       <input id="name" maxlength="20" value="${esc(S.me.name)}">
+      <label class="lbl">I am</label>
+      <div class="seg" id="gender">
+        <button type="button" data-g="f" class="${gender === 'f' ? 'on' : ''}">👩 Female</button>
+        <button type="button" data-g="m" class="${gender === 'm' ? 'on' : ''}">👨 Male</button>
+      </div>
       <label class="lbl">Flavour</label>
       <div class="avatars" id="avatars">${AVATARS.map(a => `<button type="button" data-a="${a}" class="${a === avatar ? 'on' : ''}">${a}</button>`).join('')}</div>
     </section>
@@ -62,17 +68,21 @@ export function mountSettings(el, ctx) {
       avatar = a;
       el.querySelectorAll('#avatars button').forEach(x => x.classList.toggle('on', x.dataset.a === a));
     });
+    el.querySelector('#gender').addEventListener('click', e => {
+      const g = e.target.closest('button')?.dataset.g; if (!g) return;
+      gender = g; el.querySelectorAll('#gender button').forEach(x => x.classList.toggle('on', x.dataset.g === g));
+    });
     el.querySelector('#save').addEventListener('click', async () => {
       const name = el.querySelector('#name').value.trim();
       if (!name) { ctx.toast('Name can\'t be empty', '⚠️'); return; }
       try {
         const prev = S.members[me] || {};
-        await b.set(`${base}/members/${me}`, { ...prev, name, avatar });
+        await b.set(`${base}/members/${me}`, { ...prev, name, avatar, ...(gender ? { gender } : {}) });
         await b.update(`${base}/meta`, {
           startDate: el.querySelector('#start').value || '',
           hashtag: el.querySelector('#tag').value.trim().replace(/^#/, '').replace(/\s+/g, ''),
         });
-        b.kv.set('name', name); b.kv.set('avatar', avatar);
+        b.kv.set('name', name); b.kv.set('avatar', avatar); if (gender) b.kv.set('gender', gender);
         ctx.toast('Saved 💗');
       } catch (e) { ctx.toast('Could not save: ' + (e.message || e), '⚠️'); }
     });
