@@ -219,3 +219,30 @@ ul.checks input { width: 20px; height: 20px; accent-color: var(--pink-d); }
 .mood .chipbtn { font-size: 22px; padding: 6px 12px; }
 textarea { width: 100%; box-sizing: border-box; }
 input[type=date], input[type=number], input[type=text] { max-width: 100%; box-sizing: border-box; }
+
+/* ---- late night + levels ---- */
+.heat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.heatbtn { border: 2px solid #F6D4DE; background: #fff; border-radius: 16px; padding: 10px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; color: inherit; }
+.heatbtn span { font-size: 26px; } .heatbtn small { font-size: 10px; color: var(--muted); text-align: center; line-height: 1.2; }
+.heatbtn.on { background: #FFE3EC; border-color: var(--pink-d); box-shadow: 0 3px 0 #d94c76; }
+.left-list { text-align: left; max-width: 340px; margin: 8px auto 12px; }
+.game.spicy-link { background: linear-gradient(135deg, #FFE3EC, #FFD9C9); }
+.play.spicy .deepq { font-size: 19px; }
+.tod.dare { background: #FFEAD9; } .tod.truth { background: #F0E9FF; }
+.dice { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 14px; }
+.die { background: #fff; border: 2px solid #F6D4DE; border-radius: 16px; padding: 12px 4px; animation: pop .35s; }
+.die small { display: block; color: var(--muted); font-size: 11px; } .die b { font-size: 16px; }
+.timer { font-size: 44px; font-weight: 800; color: var(--pink-d); margin: 10px 0; font-variant-numeric: tabular-nums; }
+.plan li { padding: 6px 0; }
+.lvlstrip { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; padding: 12px 14px; }
+.lvl-pill { background: var(--pink-d); color: #fff; font-weight: 800; border-radius: 12px; padding: 8px 10px; }
+.lvl-mid { flex: 1; } .lvl-mid b { font-size: 14px; display: block; margin-bottom: 5px; }
+.lvl-right { text-align: right; font-weight: 800; } .lvl-right small { display: block; font-weight: 500; font-size: 11px; color: var(--muted); }
+.lvl { text-align: center; } .lvl-n { font-size: 40px; font-weight: 900; color: var(--pink-d); }
+.days { display: flex; gap: 5px; justify-content: center; margin: 8px 0; }
+.days i { width: 18px; height: 18px; border-radius: 50%; background: #F1E6D8; display: block; }
+.days i.one { background: #FFD3E0; } .days i.both { background: var(--pink-d); }
+.quests li { font-size: 16px; padding: 7px 0; } .quests li.done { opacity: .6; text-decoration: line-through; }
+.trophies { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.trophy { background: #F8EEDF; border-radius: 14px; padding: 10px; text-align: center; opacity: .55; }
+.trophy.on { background: #FFF3C9; opacity: 1; } .trophy span { font-size: 26px; display: block; } .trophy b { font-size: 13px; display: block; } .trophy small { font-size: 10px; color: var(--muted); }
