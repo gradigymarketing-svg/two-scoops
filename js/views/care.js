@@ -133,6 +133,7 @@ export function mountCare(el, ctx) {
       const logs = { ...((cyc && cyc.logs) || {}) };
       logs[today] = { ...(logs[today] || {}), ...patch, ts: Date.now() };
       await saveCyc({ logs });
+      ctx.award('checkin');
       render();
     };
     pane.querySelector('#pain').addEventListener('click', e => { const v = e.target.closest('button')?.dataset.v; if (v !== undefined) logToday({ pain: v }); });
@@ -257,6 +258,7 @@ export function mountCare(el, ctx) {
       const [emoji, text] = NUDGES[Number(i)];
       await b.push(`${base}/nudge`, { from: me, emoji, text, ts: Date.now() });
       ctx.toast('Sent: ' + text, emoji);
+      ctx.award('care');
     });
     const addRun = async text => {
       text = text.trim(); if (!text) return;

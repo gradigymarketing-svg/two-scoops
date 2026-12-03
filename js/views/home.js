@@ -2,10 +2,11 @@ import { esc, mascot, daysBetween, nextMonthiversary, nextMilestone } from '../u
 import { GAMES } from '../decks.js';
 import { MOODS, MOOD_BY_ID, cycleInfo } from '../cycle.js';
 import { daysUntil } from './ours.js';
+import { levelInfo, streakInfo, questState } from '../xp.js';
 
 export function mountHome(el, ctx) {
   const { S, b, base, me } = ctx;
-  let play = null, stats = null, moods = null, events = null, theirCare = null, myCyc = null;
+  let xp = null, act = null, play = null, stats = null, moods = null, events = null, theirCare = null, myCyc = null;
   const offs = [];
 
   const today = new Date().toDateString();
@@ -25,6 +26,16 @@ export function mountHome(el, ctx) {
     if (S.meta.startDate) list.push({ title: 'Our anniversary', left: daysUntil(S.meta.startDate, true), ok: true });
     const n = list.filter(x => x.ok && x.left <= 30).sort((a, b) => a.left - b.left)[0];
     return n ? `<a class="banner" href="#/ours">🎂 ${esc(n.title)} ${n.left === 0 ? 'is <b>today</b>!' : `in <b>${n.left}</b> day${n.left === 1 ? '' : 's'}`}</a>` : '';
+  }
+  function levelStrip() {
+    const all = Object.values(xp || {});
+    const total = all.reduce((a, x) => a + (x.total || 0), 0);
+    const L = levelInfo(total), st = streakInfo(act, S.order), q = questState(act, me), dq = q.filter(x => x.done).length;
+    return `<a class="card lvlstrip" href="#/levels">
+      <div class="lvl-pill">Lv ${L.level}</div>
+      <div class="lvl-mid"><b>${esc(L.name)}</b><div class="bar"><i style="width:${Math.round(L.into / L.need * 100)}%"></i></div></div>
+      <div class="lvl-right"><span>🔥 ${st.streak}</span><small>${dq}/3 quests</small></div>
+    </a>`;
   }
   function careBanner() {
     const mine = cycleInfo(myCyc);
@@ -77,6 +88,7 @@ export function mountHome(el, ctx) {
 
     ${live ? `<a class="banner" href="#/play/${play.game}">${GAMES[play.game].emoji} ${esc(partner.name)} is playing ${esc(GAMES[play.game].title)}. <b>Join</b></a>` : ''}
 
+    ${levelStrip()}
     ${careBanner()}
     ${moodCard(partner)}
     ${nextDate()}
@@ -87,6 +99,7 @@ export function mountHome(el, ctx) {
       <a class="tile vanilla" href="#/chat"><span>💬</span><b>Chat</b><small>Just for two</small></a>
       <a class="tile grape" href="#/wheel"><span>🎡</span><b>Date Wheel</b><small>Can't decide?</small></a>
       <a class="tile rose" href="#/care"><span>🌸</span><b>Care</b><small>Period support, private</small></a>
+      <a class="tile grape" href="#/spicy"><span>🌶️</span><b>Late Night</b><small>18+ games for two</small></a>
       <a class="tile peach" href="#/ours"><span>💌</span><b>Ours</b><small>Notes, bucket list, dates</small></a>
     </section>
 
@@ -104,10 +117,12 @@ export function mountHome(el, ctx) {
     el.querySelector('#moods')?.addEventListener('click', async e => {
       const v = e.target.closest('button')?.dataset.v; if (!v) return;
       await b.set(`${base}/mood/${me}`, { v, ts: Date.now() });
+      ctx.award('mood');
     });
     el.querySelector('#bot')?.addEventListener('click', () => b.addBot(S.room));
     el.querySelector('#poke')?.addEventListener('click', async e => {
       await b.set(`${base}/poke`, { from: me, ts: Date.now() });
+      ctx.award('poke');
       e.target.textContent = 'Sent 💗';
       setTimeout(() => { const p = el.querySelector('#poke'); if (p) p.textContent = '💗 Thinking of you'; }, 1800);
     });
@@ -115,6 +130,8 @@ export function mountHome(el, ctx) {
 
   offs.push(b.on(`${base}/play`, p => { play = p; render(); }));
   offs.push(b.on(`${base}/stats`, s => { stats = s; render(); }));
+  offs.push(b.on(`${base}/xp`, v => { xp = v; render(); }));
+  offs.push(b.on(`${base}/activity`, v => { act = v; render(); }, { last: 45 }));
   offs.push(b.on(`${base}/mood`, m => { moods = m; render(); }));
   offs.push(b.on(`${base}/events`, v => { events = v; render(); }));
   let careOff = null, careId = null;

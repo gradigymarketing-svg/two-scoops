@@ -41,7 +41,7 @@ export function mountChat(el, ctx) {
     const text = input.value.trim();
     if (!text) return;
     input.value = '';
-    try { await b.push(`${base}/chat`, { uid: me, text, ts: Date.now() }); }
+    try { await b.push(`${base}/chat`, { uid: me, text, ts: Date.now() }); ctx.award('chat'); }
     catch (err) { ctx.toast('Message not sent: ' + (err.message || err), '⚠️'); input.value = text; }
   });
   render();

@@ -17,6 +17,7 @@ export function mountHub(el, ctx) {
           <span class="txt"><b>${esc(g.title)}</b><small>${esc(g.blurb)}</small></span>
           ${play && play.game === id ? '<span class="live">LIVE</span>' : ''}
         </a>`).join('')}
+      <a class="game spicy-link" href="#/spicy"><span class="emo">🌶️</span><span class="txt"><b>Late Night</b><small>18+ flirty-to-steamy games for two.</small></span></a>
       <a class="game wheel" href="#/wheel"><span class="emo">🎡</span><span class="txt"><b>Date Night Wheel</b><small>Spin to decide food, movies and plans.</small></span></a>
     </div>`;
   }
@@ -67,6 +68,7 @@ export function mountPlay(el, ctx, id) {
   }
   async function submit(ans) {
     await b.set(`${base}/answers/${curKey}/${me}`, { ...ans, ts: Date.now() });
+    ctx.award('game');
   }
   async function next() {
     const idx = play.idx;

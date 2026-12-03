@@ -71,7 +71,7 @@ export function mountOurs(el, ctx) {
       const ta = el.querySelector('#note');
       const text = ta.value.trim(); if (!text) return;
       await b.push(`${base}/notes`, { uid: me, text, ts: Date.now() });
-      ta.value = ''; ctx.toast('In the jar 🫙', '💌');
+      ta.value = ''; ctx.toast('In the jar 🫙', '💌'); ctx.award('note');
     });
     el.querySelector('#draw').addEventListener('click', async () => {
       const waiting = objToList(notes).filter(n => n.uid !== me && !(opened || {})[n.id]);
@@ -103,7 +103,7 @@ export function mountOurs(el, ctx) {
     el.querySelector('#bt').addEventListener('keydown', e => { if (e.key === 'Enter') add(); });
     el.querySelector('#bl').addEventListener('click', async e => {
       const cb = e.target.closest('input[data-id]');
-      if (cb) { await b.update(`${base}/bucket/${cb.dataset.id}`, { done: cb.checked, doneTs: Date.now() }); if (cb.checked) ctx.toast('Ticked off! 🎉', '🪣'); return; }
+      if (cb) { await b.update(`${base}/bucket/${cb.dataset.id}`, { done: cb.checked, doneTs: Date.now() }); if (cb.checked) { ctx.toast('Ticked off! 🎉', '🪣'); ctx.award('bucket'); } return; }
       const del = e.target.closest('[data-del]')?.dataset.del;
       if (del) await b.remove(`${base}/bucket/${del}`);
     });
@@ -165,7 +165,7 @@ export function mountOurs(el, ctx) {
     el.querySelector('#dnext').addEventListener('click', () => go(1));
     el.querySelector('#dchat').addEventListener('click', async () => {
       await b.push(`${base}/chat`, { uid: me, text: '🗣️ ' + DEEP_FLAT[deepI].q, ts: Date.now() });
-      ctx.toast('Asked in chat', '💬');
+      ctx.toast('Asked in chat', '💬'); ctx.award('deep');
     });
   }
 

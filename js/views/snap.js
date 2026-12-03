@@ -80,6 +80,7 @@ export function mountSnap(el, ctx) {
         await b.set(`${base}/snaps/${day}/${me}`, { img: draft, caption: caption.trim(), ts: Date.now() });
         draft = null; caption = '';
         ctx.toast('Scoop posted!', '📸');
+        ctx.award('snap');
       } catch (err) { ctx.toast('Could not post: ' + (err.message || err), '⚠️'); }
       busy = false; render();
     });
