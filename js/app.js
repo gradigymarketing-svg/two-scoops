@@ -7,6 +7,8 @@ import { mountChat } from './views/chat.js';
 import { mountSnap } from './views/snap.js';
 import { mountWheel } from './views/wheel.js';
 import { mountSettings } from './views/settings.js';
+import { mountCare } from './views/care.js';
+import { mountOurs } from './views/ours.js';
 
 const S = {
   b: null, uid: null,
@@ -91,7 +93,7 @@ document.addEventListener('visibilitychange', () => {
 
 /* ---------- shell ---------- */
 const TABS = [
-  ['home', '🏠', 'Home'], ['games', '🎮', 'Play'], ['snap', '📸', 'Scoop'], ['chat', '💬', 'Chat'], ['us', '⚙️', 'Us'],
+  ['home', '🏠', 'Home'], ['games', '🎮', 'Play'], ['snap', '📸', 'Scoop'], ['care', '🌸', 'Care'], ['chat', '💬', 'Chat'], ['us', '⚙️', 'Us'],
 ];
 function renderShell() {
   $('#app').innerHTML = `
@@ -118,6 +120,8 @@ const VIEWS = {
   chat: mountChat,
   snap: mountSnap,
   wheel: mountWheel,
+  care: mountCare,
+  ours: mountOurs,
   us: mountSettings,
 };
 function route() {
@@ -129,7 +133,7 @@ function route() {
   window.scrollTo(0, 0);
   const view = VIEWS[name] || VIEWS.home;
   try { cleanup = view(el, makeCtx(), rest) || null; } catch (e) { console.error(e); el.innerHTML = `<p class="err">Something went wrong: ${esc(e.message)}</p>`; }
-  const tab = name === 'play' || name === 'wheel' ? 'games' : name;
+  const tab = name === 'play' || name === 'wheel' ? 'games' : name === 'ours' ? 'home' : name;
   $$('.tabs a').forEach(a => a.classList.toggle('active', a.dataset.tab === tab));
   if (name === 'chat') { S.b.kv.set('lastread', String(Date.now())); setBadge(0); }
 }
@@ -162,6 +166,17 @@ async function enterRoom(code) {
       heartBurst();
     }
   }));
+  // sweet care nudges from the partner
+  roomOffs.push(S.b.on(`${S.base}/nudge`, all => {
+    const n = Object.values(all || {}).sort((a, b) => (a.ts || 0) - (b.ts || 0)).at(-1);
+    if (!n || n.from === S.uid) return;
+    const seen = Number(S.b.kv.get('lastnudge') || 0);
+    if (n.ts > seen && Date.now() - n.ts < 86400000) {
+      S.b.kv.set('lastnudge', String(n.ts));
+      toast(`${S.partner ? S.partner.name : 'Your partner'}: ${n.text}`, n.emoji || '💗');
+      heartBurst();
+    }
+  }, { last: 1 }));
   renderShell();
   route();
 }

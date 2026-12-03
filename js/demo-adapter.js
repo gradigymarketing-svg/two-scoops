@@ -95,6 +95,12 @@ const backend = {
 
   addBot(room) {
     setp(`rooms/${room}/members/${BOT}`, { name: 'Vanilla', avatar: '🍦', joinedAt: Date.now() + 1, bot: true });
+    // sample shared care summary so the demo shows the supporter view
+    const ago = n => { const d = new Date(); d.setDate(d.getDate() - n); const p = x => String(x).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
+    const nx = new Date(); nx.setDate(nx.getDate() + 4);
+    setp(`rooms/${room}/care/${BOT}`, { on: true, ts: Date.now(), phase: 'pms', day: 24, daysToNext: 4, cycleLen: 28,
+      nextStart: ago(-4), today: { date: ago(0), pain: '1', mood: 'tired', needs: ['chores', 'treat', 'hug'], ts: Date.now() },
+      likes: { cravings: 'dark chocolate, masala chai', touch: 'cuddle', note: 'day 1 is my worst day' } });
     save(); notify(); startBot(room);
   },
   reset() { localStorage.removeItem(KEY); tree = {}; },
