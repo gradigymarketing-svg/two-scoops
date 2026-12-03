@@ -12,136 +12,136 @@
     "rooms": {
       "$room": {
         "members": {
-          ".read": "auth != null",
+          ".read": "auth != null && auth.token.email_verified === true",
           "$uid": {
-            ".write": "auth != null && auth.uid === $uid && (data.exists() || !root.child('rooms').child($room).child('full').exists())",
+            ".write": "auth != null && auth.token.email_verified === true && auth.uid === $uid && (data.exists() || !root.child('rooms').child($room).child('full').exists())",
             ".validate": "newData.hasChildren(['name', 'avatar']) && newData.child('name').isString() && newData.child('name').val().length <= 24 && newData.child('avatar').isString() && newData.child('avatar').val().length <= 8 && (!newData.child('gender').exists() || newData.child('gender').val() === 'f' || newData.child('gender').val() === 'm')"
           }
         },
         "meta": {
-          ".read": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
-          ".write": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()"
+          ".read": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+          ".write": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists()"
         },
         "full": {
-          ".read": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
-          ".write": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()"
+          ".read": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+          ".write": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists()"
         },
         "play": {
-          ".read": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
-          ".write": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()"
+          ".read": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+          ".write": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists()"
         },
         "stats": {
-          ".read": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
-          ".write": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()"
+          ".read": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+          ".write": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists()"
         },
         "poke": {
-          ".read": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
-          ".write": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()"
+          ".read": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+          ".write": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists()"
         },
         "chat": {
-          ".read": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+          ".read": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
           "$id": {
-            ".write": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists() && !data.exists()",
+            ".write": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists() && !data.exists()",
             ".validate": "newData.hasChildren(['uid', 'text', 'ts']) && newData.child('uid').val() === auth.uid && newData.child('text').isString() && newData.child('text').val().length <= 600"
           }
         },
         "answers": {
           "$rk": {
             "$uid": {
-              ".read": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists() && ($uid === auth.uid || root.child('rooms').child($room).child('answers').child($rk).child(auth.uid).exists())",
-              ".write": "auth != null && $uid === auth.uid && root.child('rooms').child($room).child('members').child(auth.uid).exists() && !data.exists()"
+              ".read": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists() && ($uid === auth.uid || root.child('rooms').child($room).child('answers').child($rk).child(auth.uid).exists())",
+              ".write": "auth != null && auth.token.email_verified === true && $uid === auth.uid && root.child('rooms').child($room).child('members').child(auth.uid).exists() && !data.exists()"
             }
           }
         },
         "snaps": {
           "$date": {
             "$uid": {
-              ".read": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists() && ($uid === auth.uid || root.child('rooms').child($room).child('snaps').child($date).child(auth.uid).exists())",
-              ".write": "auth != null && $uid === auth.uid && root.child('rooms').child($room).child('members').child(auth.uid).exists() && !data.exists()",
+              ".read": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists() && ($uid === auth.uid || root.child('rooms').child($room).child('snaps').child($date).child(auth.uid).exists())",
+              ".write": "auth != null && auth.token.email_verified === true && $uid === auth.uid && root.child('rooms').child($room).child('members').child(auth.uid).exists() && !data.exists()",
               ".validate": "newData.hasChildren(['img', 'ts']) && newData.child('img').isString() && newData.child('img').val().length <= 300000"
             }
           }
         },
         "cycle": {
           "$uid": {
-            ".read": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists() && $uid === auth.uid",
-            ".write": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists() && $uid === auth.uid"
+            ".read": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists() && $uid === auth.uid",
+            ".write": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists() && $uid === auth.uid"
           }
         },
         "care": {
-          ".read": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+          ".read": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
           "$uid": {
-            ".write": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists() && $uid === auth.uid"
+            ".write": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists() && $uid === auth.uid"
           }
         },
         "carerun": {
-          ".read": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+          ".read": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
           "$id": {
-            ".write": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+            ".write": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
             ".validate": "newData.hasChildren(['text','ts']) && newData.child('text').isString() && newData.child('text').val().length <= 80"
           }
         },
         "bucket": {
-          ".read": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+          ".read": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
           "$id": {
-            ".write": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+            ".write": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
             ".validate": "newData.hasChildren(['text','ts']) && newData.child('text').isString() && newData.child('text').val().length <= 120"
           }
         },
         "events": {
-          ".read": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+          ".read": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
           "$id": {
-            ".write": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+            ".write": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
             ".validate": "newData.hasChildren(['title','date','ts']) && newData.child('title').isString() && newData.child('title').val().length <= 60 && newData.child('date').isString() && newData.child('date').val().length <= 10"
           }
         },
         "nudge": {
-          ".read": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+          ".read": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
           "$id": {
-            ".write": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists() && !data.exists()",
+            ".write": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists() && !data.exists()",
             ".validate": "newData.hasChildren(['from','text','ts']) && newData.child('from').val() === auth.uid && newData.child('text').isString() && newData.child('text').val().length <= 80"
           }
         },
         "notes": {
-          ".read": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+          ".read": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
           "$id": {
-            ".write": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists() && !data.exists()",
+            ".write": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists() && !data.exists()",
             ".validate": "newData.hasChildren(['uid','text','ts']) && newData.child('uid').val() === auth.uid && newData.child('text').isString() && newData.child('text').val().length <= 300"
           }
         },
         "opened": {
-          ".read": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
-          ".write": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()"
+          ".read": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+          ".write": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists()"
         },
         "mood": {
-          ".read": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+          ".read": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
           "$uid": {
-            ".write": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists() && $uid === auth.uid"
+            ".write": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists() && $uid === auth.uid"
           }
         },
         "late": {
-          ".read": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
-          ".write": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()"
+          ".read": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+          ".write": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists()"
         },
         "heat": {
           "$date": {
             "$uid": {
-              ".read": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists() && ($uid === auth.uid || root.child('rooms').child($room).child('heat').child($date).child(auth.uid).exists())",
-              ".write": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists() && $uid === auth.uid"
+              ".read": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists() && ($uid === auth.uid || root.child('rooms').child($room).child('heat').child($date).child(auth.uid).exists())",
+              ".write": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists() && $uid === auth.uid"
             }
           }
         },
         "xp": {
-          ".read": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+          ".read": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
           "$uid": {
-            ".write": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists() && $uid === auth.uid"
+            ".write": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists() && $uid === auth.uid"
           }
         },
         "activity": {
-          ".read": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+          ".read": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
           "$date": {
             "$uid": {
-              ".write": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists() && $uid === auth.uid"
+              ".write": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists() && $uid === auth.uid"
             }
           }
         }
