@@ -253,3 +253,9 @@ input[type=date], input[type=number], input[type=text] { max-width: 100%; box-si
 .consent em{opacity:.65;font-style:normal;font-size:.85em}
 #msg.err{color:#c0392b}#msg.ok{color:#2e8b57}
 .center a{color:inherit;text-decoration:underline}
+
+/* plus */
+.plus-card{margin:10px 0}.plus-card.on{background:linear-gradient(135deg,#fff3c4,#ffe0ec)}
+.plus-row{display:flex;gap:10px;align-items:center;margin-bottom:8px}.plus-ic{font-size:26px}
+.plus-card .btn.small{margin:4px 6px 0 0}
+.heatbtn.locked{opacity:.6}
