@@ -1,6 +1,9 @@
-// Real backend: Firebase Realtime Database + Anonymous Auth (free Spark plan).
+// Real backend: Firebase Realtime Database + Email/Password Auth (free Spark plan).
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import { getAuth, signInAnonymously, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {
+  getAuth, onAuthStateChanged, EmailAuthProvider, linkWithCredential, createUserWithEmailAndPassword,
+  signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification, signOut as fbSignOut,
+} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {
   getDatabase, ref, get as fbGet, set as fbSet, update as fbUpdate, push as fbPush,
   remove as fbRemove, onValue, runTransaction, query, limitToLast,
@@ -23,13 +26,34 @@ const backend = {
     const app = initializeApp(cfg);
     auth = getAuth(app);
     db = getDatabase(app);
-    await new Promise((resolve, reject) => {
-      const off = onAuthStateChanged(auth, async user => {
-        if (user) { off(); backend.uid = user.uid; resolve(); }
-        else { try { await signInAnonymously(auth); } catch (e) { reject(e); } }
-      });
+    // wait for the persisted session (if any). No more anonymous sign-in for new people.
+    await new Promise(resolve => {
+      const off = onAuthStateChanged(auth, user => { off(); backend.uid = user ? user.uid : null; resolve(); });
     });
   },
+
+  // --- accounts ---
+  hasAccount() { return !!(auth.currentUser && !auth.currentUser.isAnonymous); },
+  email() { return auth.currentUser ? auth.currentUser.email || '' : ''; },
+  async signUp(email, password) {
+    const u = auth.currentUser;
+    if (u && u.isAnonymous) {
+      // keep the old uid (and its rooms) by upgrading the anonymous account
+      await linkWithCredential(u, EmailAuthProvider.credential(email, password));
+    } else {
+      await createUserWithEmailAndPassword(auth, email, password);
+    }
+    backend.uid = auth.currentUser.uid;
+    try { await sendEmailVerification(auth.currentUser); } catch (e) { console.warn(e); }
+    return backend.uid;
+  },
+  async signIn(email, password) {
+    await signInWithEmailAndPassword(auth, email, password);
+    backend.uid = auth.currentUser.uid;
+    return backend.uid;
+  },
+  resetPassword(email) { return sendPasswordResetEmail(auth, email); },
+  async signOut() { await fbSignOut(auth); backend.uid = null; },
 
   async get(path) { return (await fbGet(ref(db, path))).val(); },
   set(path, val) { return fbSet(ref(db, path), val); },

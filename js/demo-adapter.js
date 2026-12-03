@@ -65,6 +65,27 @@ const backend = {
     if (room && getp(`rooms/${room}/members/${BOT}`)) startBot(room);
   },
 
+  // --- mock accounts (demo only: skipped unless ?auth is in the URL) ---
+  hasAccount() { return !!session.get('demo_email') || !new URLSearchParams(location.search).has('auth'); },
+  email() { return session.get('demo_email') || ''; },
+  _accts() { try { return JSON.parse(localStorage.getItem('ts_demo_accts') || '{}'); } catch { return {}; } },
+  async signUp(email, password) {
+    const a = backend._accts();
+    if (a[email]) { const e = new Error('exists'); e.code = 'auth/email-already-in-use'; throw e; }
+    a[email] = { pw: password, uid: backend.uid };
+    localStorage.setItem('ts_demo_accts', JSON.stringify(a));
+    session.set('demo_email', email);
+    return backend.uid;
+  },
+  async signIn(email, password) {
+    const a = backend._accts()[email];
+    if (!a || a.pw !== password) { const e = new Error('bad'); e.code = 'auth/invalid-credential'; throw e; }
+    backend.uid = a.uid; session.set('demo_uid', a.uid); session.set('demo_email', email);
+    return a.uid;
+  },
+  async resetPassword(email) { return true; },
+  async signOut() { session.del('demo_email'); },
+
   async get(path) { return getp(path); },
   async set(path, val) { setp(path, val); save(); notify(); },
   async update(path, val) { for (const [k, v] of Object.entries(val)) setp(path + '/' + k, v); save(); notify(); },

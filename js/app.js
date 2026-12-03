@@ -1,6 +1,7 @@
 import { loadBackend } from './backend.js';
 import { $, $$, esc, sha256 } from './util.js';
 import { mountWelcome } from './views/welcome.js';
+import { mountAuth } from './views/auth.js';
 import { mountHome } from './views/home.js';
 import { mountHub, mountPlay } from './views/games.js';
 import { mountChat } from './views/chat.js';
@@ -220,9 +221,10 @@ async function boot() {
     S.b = await loadBackend();
   } catch (e) {
     console.error(e);
-    app.innerHTML = `<div class="splash"><div class="splash-cone">😢</div><p>Couldn't connect.<br><small>${esc(e.message || e)}</small></p><p><small>Check firebase-config.js and that Anonymous sign-in is enabled.</small></p></div>`;
+    app.innerHTML = `<div class="splash"><div class="splash-cone">😢</div><p>Couldn't connect.<br><small>${esc(e.message || e)}</small></p><p><small>Check firebase-config.js and that Email/Password sign-in is enabled.</small></p></div>`;
     return;
   }
+  if (!S.b.hasAccount()) await new Promise(res => mountAuth(app, S.b, res));
   S.uid = S.b.uid;
   window.__scoops = { S }; // handy for debugging in dev tools
   S.me.name = S.b.kv.get('name') || '';
