@@ -111,3 +111,14 @@ After pulling these changes, **re-publish `database.rules.json`** in Firebase co
 New rules nodes to publish: `late`, `heat`, `xp`, `activity`.
 
 _Last updated: Late Night + Levels release._
+
+## Accounts and email list
+
+People sign up with **email + password**. On the sign-up screen there is an *unchecked* box to opt in to reminders, tips and offers. Each account is stored at `users/<uid>` as `{email, marketingOptIn, consentAt, createdAt}`, readable only by its owner (and by you in the Firebase console). Anyone can change the opt-in in **Us → Account**.
+
+One-time setup: Firebase console → Authentication → Sign-in method → enable **Email/Password**. Leave **Anonymous** on for now so people who already used the app can upgrade to an email without losing their room.
+
+Export your list: Realtime Database → `users` → ⋮ → Export JSON, then
+`python3 tools/emails-to-csv.py users.json > list.csv` (opted-in only; add `--all` for every account). Import the CSV into Brevo or Mailchimp. Only email people who ticked the box.
+
+Demo mode skips the sign-in screen; add `?auth` to the URL to see it.
