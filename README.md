@@ -109,3 +109,5 @@ After pulling these changes, **re-publish `database.rules.json`** in Firebase co
 **Levels ⭐** (`#/levels`): shared XP and levels, a both-active streak (one missed day is forgiven), three daily quests with a bonus, and trophies.
 
 New rules nodes to publish: `late`, `heat`, `xp`, `activity`.
+
+_Last updated: Late Night + Levels release._
