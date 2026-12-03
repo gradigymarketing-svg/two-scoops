@@ -1,4 +1,6 @@
 import { esc, toDateStr, genId } from '../util.js';
+import { plusCardHTML, bindPlusCard, plusState } from '../plus.js';
+import { streakInfo } from '../xp.js';
 import { HEAT, STOP_WORD, TRUTH, DARE, WYR, NHIE, CHALLENGES, DICE, YNM, PLAN, cardFor, pool } from '../spicy-decks.js';
 import { shuffled } from '../decks.js';
 
@@ -18,15 +20,22 @@ export function mountSpicy(el, ctx, rest) {
   const gameId = rest && rest[0];
   const offs = [];
   const today = toDateStr();
+  let passes = {};
+  const isPlus = () => plusState(passes).active;
+  const FREE_MAX = 2; // Steamy (3) needs Plus
   let mine = null, theirs = null, late = null, theirAns = null, myAns = null;
   let ynmMine = {}, ynmResults = null, timer = null, planPick = null, theirOff = null, theirKey = null;
   const partner = () => ctx.partner();
   const pu = () => ctx.partnerUid();
+  let needPlusHint = false;
+  let actv = null;
+  const streakNow = () => streakInfo(actv, S.order).streak;
   const oneDevice = () => b.kv.get('onephone') === '1';
 
+  const cap = v => (v == null ? null : isPlus() ? v : Math.min(v, FREE_MAX));
   const effective = () => {
-    if (oneDevice() && mine) return mine.v;
-    if (mine && theirs) return Math.min(mine.v, theirs.v);
+    if (oneDevice() && mine) return cap(mine.v);
+    if (mine && theirs) return cap(Math.min(mine.v, theirs.v));
     return null;
   };
 
@@ -53,7 +62,7 @@ export function mountSpicy(el, ctx, rest) {
     return `<section class="card">
       <h3>🌡️ Heat dial <span class="muted tiny">for tonight</span></h3>
       <p class="muted tiny">Pick the most you're up for. Your partner can't see it until you've both chosen.</p>
-      <div class="heat" id="heat">${HEAT.map(h => `<button class="heatbtn ${mine && mine.v === h.id ? 'on' : ''}" data-v="${h.id}"><span>${h.emoji}</span><b>${h.name}</b><small>${h.blurb}</small></button>`).join('')}</div>
+      <div class="heat" id="heat">${HEAT.map(h => { const lock = h.id > FREE_MAX && !isPlus(); return `<button class="heatbtn ${mine && mine.v === h.id ? 'on' : ''} ${lock ? 'locked' : ''}" data-v="${h.id}"><span>${lock ? '🔒' : h.emoji}</span><b>${h.name}</b><small>${lock ? 'Plus' : h.blurb}</small></button>`; }).join('')}</div>
       ${eff ? `<p class="note">Tonight's level: <b>${HEAT[eff - 1].emoji} ${HEAT[eff - 1].name}</b> (the lower of your two picks)</p>`
         : mine ? `<p class="muted tiny">Waiting for ${pn} to pick. On one phone together? <button class="linkbtn" id="onep">Play at my level</button></p>` : ''}
     </section>`;
@@ -63,6 +72,7 @@ export function mountSpicy(el, ctx, rest) {
     return `<h2 class="page-title">Late Night 🌶️</h2>
     <div class="banner care" style="margin-top:0">🍨 Safe word: <b>${STOP_WORD}</b>. Pass any card anytime.</div>
     ${heatHTML()}
+    ${isPlus() || !needPlusHint ? "" : plusCardHTML(passes, streakNow(), { reason: 'Unlock Steamy with Plus' })}
     <section class="tiles" style="${eff ? '' : 'opacity:.45;pointer-events:none'}">
       ${GAME_LIST.map(([id, ic, t, s], i) => `<a class="tile ${['pink', 'mint', 'vanilla', 'grape', 'rose', 'peach', 'pink'][i]}" href="#/spicy/${id}"><span>${ic}</span><b>${t}</b><small>${s}</small></a>`).join('')}
     </section>
@@ -275,7 +285,9 @@ export function mountSpicy(el, ctx, rest) {
     }
     if (!gameId) {
       el.innerHTML = hubHTML();
+      bindPlusCard(el, ctx, passes, streakNow(), () => {});
       el.querySelectorAll('#heat .heatbtn').forEach(x => x.addEventListener('click', async () => {
+        if (Number(x.dataset.v) > FREE_MAX && !isPlus()) { needPlusHint = true; render(); return; }
         await b.set(`${base}/heat/${today}/${me}`, { v: Number(x.dataset.v), ts: Date.now() });
       }));
       el.querySelector('#onep')?.addEventListener('click', () => { b.kv.set('onephone', '1'); render(); });
@@ -293,6 +305,10 @@ export function mountSpicy(el, ctx, rest) {
   };
   // their dial is only readable once ours exists, so (re)attach after we pick
   offs.push(b.on(`${base}/heat/${today}/${me}`, v => { if (v) { hId = null; watchHeat(); } }));
+  offs.push(b.on(`${base}/pass`, v => { passes = v || {}; rerenderSafe(); }, { last: 40, onError: () => {} }));
+  offs.push(b.on(`${base}/activity`, v => { actv = v; }, { last: 45, onError: () => {} }));
+  const tick = setInterval(() => rerenderSafe(), 60000);
+  offs.push(() => clearInterval(tick));
   offs.push(b.on(`${base}/late`, v => { late = v; if (gameId) { theirKey = null; if (offB) { offB(); offB = null; } } rerenderSafe(); }));
   offs.push(ctx.watchState(() => { watchHeat(); rerenderSafe(); }));
   watchHeat();

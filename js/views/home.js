@@ -3,10 +3,11 @@ import { GAMES } from '../decks.js';
 import { MOODS, MOOD_BY_ID, cycleInfo } from '../cycle.js';
 import { daysUntil } from './ours.js';
 import { levelInfo, streakInfo, questState } from '../xp.js';
+import { plusCardHTML, bindPlusCard, plusState } from '../plus.js';
 
 export function mountHome(el, ctx) {
   const { S, b, base, me } = ctx;
-  let xp = null, act = null, play = null, stats = null, moods = null, events = null, theirCare = null, myCyc = null;
+  let xp = null, act = null, play = null, stats = null, moods = null, events = null, theirCare = null, myCyc = null, passes = {};
   const offs = [];
 
   const today = new Date().toDateString();
@@ -27,6 +28,7 @@ export function mountHome(el, ctx) {
     const n = list.filter(x => x.ok && x.left <= 30).sort((a, b) => a.left - b.left)[0];
     return n ? `<a class="banner" href="#/ours">🎂 ${esc(n.title)} ${n.left === 0 ? 'is <b>today</b>!' : `in <b>${n.left}</b> day${n.left === 1 ? '' : 's'}`}</a>` : '';
   }
+  const streakNow = () => streakInfo(act, S.order).streak;
   function levelStrip() {
     const all = Object.values(xp || {});
     const total = all.reduce((a, x) => a + (x.total || 0), 0);
@@ -89,6 +91,7 @@ export function mountHome(el, ctx) {
     ${live ? `<a class="banner" href="#/play/${play.game}">${GAMES[play.game].emoji} ${esc(partner.name)} is playing ${esc(GAMES[play.game].title)}. <b>Join</b></a>` : ''}
 
     ${levelStrip()}
+    ${plusCardHTML(passes, streakNow(), { compact: true })}
     ${careBanner()}
     ${moodCard(partner)}
     ${nextDate()}
@@ -119,6 +122,7 @@ export function mountHome(el, ctx) {
       await b.set(`${base}/mood/${me}`, { v, ts: Date.now() });
       ctx.award('mood');
     });
+    bindPlusCard(el, ctx, passes, streakNow());
     el.querySelector('#bot')?.addEventListener('click', () => b.addBot(S.room));
     el.querySelector('#poke')?.addEventListener('click', async e => {
       await b.set(`${base}/poke`, { from: me, ts: Date.now() });
@@ -128,6 +132,9 @@ export function mountHome(el, ctx) {
     });
   }
 
+  offs.push(b.on(`${base}/pass`, v => { passes = v || {}; render(); }, { last: 40, onError: () => {} }));
+  const tick = setInterval(() => { if (plusState(passes).active || plusState(passes).until > Date.now() - 60000) render(); }, 30000);
+  offs.push(() => clearInterval(tick));
   offs.push(b.on(`${base}/play`, p => { play = p; render(); }));
   offs.push(b.on(`${base}/stats`, s => { stats = s; render(); }));
   offs.push(b.on(`${base}/xp`, v => { xp = v; render(); }));
