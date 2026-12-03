@@ -1,0 +1,61 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$room": {
+        "members": {
+          ".read": "auth != null",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && (data.exists() || !root.child('rooms').child($room).child('full').exists())",
+            ".validate": "newData.hasChildren(['name', 'avatar']) && newData.child('name').isString() && newData.child('name').val().length <= 24 && newData.child('avatar').isString() && newData.child('avatar').val().length <= 8"
+          }
+        },
+        "meta": {
+          ".read": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+          ".write": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()"
+        },
+        "full": {
+          ".read": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+          ".write": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()"
+        },
+        "play": {
+          ".read": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+          ".write": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()"
+        },
+        "stats": {
+          ".read": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+          ".write": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()"
+        },
+        "poke": {
+          ".read": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+          ".write": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()"
+        },
+        "chat": {
+          ".read": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+          "$id": {
+            ".write": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists() && !data.exists()",
+            ".validate": "newData.hasChildren(['uid', 'text', 'ts']) && newData.child('uid').val() === auth.uid && newData.child('text').isString() && newData.child('text').val().length <= 600"
+          }
+        },
+        "answers": {
+          "$rk": {
+            "$uid": {
+              ".read": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists() && ($uid === auth.uid || root.child('rooms').child($room).child('answers').child($rk).child(auth.uid).exists())",
+              ".write": "auth != null && $uid === auth.uid && root.child('rooms').child($room).child('members').child(auth.uid).exists() && !data.exists()"
+            }
+          }
+        },
+        "snaps": {
+          "$date": {
+            "$uid": {
+              ".read": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists() && ($uid === auth.uid || root.child('rooms').child($room).child('snaps').child($date).child(auth.uid).exists())",
+              ".write": "auth != null && $uid === auth.uid && root.child('rooms').child($room).child('members').child(auth.uid).exists() && !data.exists()",
+              ".validate": "newData.hasChildren(['img', 'ts']) && newData.child('img').isString() && newData.child('img').val().length <= 300000"
+            }
+          }
+        }
+      }
+    }
+  }
+}
