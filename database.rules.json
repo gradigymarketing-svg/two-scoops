@@ -15,7 +15,7 @@
           ".read": "auth != null",
           "$uid": {
             ".write": "auth != null && auth.uid === $uid && (data.exists() || !root.child('rooms').child($room).child('full').exists())",
-            ".validate": "newData.hasChildren(['name', 'avatar']) && newData.child('name').isString() && newData.child('name').val().length <= 24 && newData.child('avatar').isString() && newData.child('avatar').val().length <= 8"
+            ".validate": "newData.hasChildren(['name', 'avatar']) && newData.child('name').isString() && newData.child('name').val().length <= 24 && newData.child('avatar').isString() && newData.child('avatar').val().length <= 8 && (!newData.child('gender').exists() || newData.child('gender').val() === 'f' || newData.child('gender').val() === 'm')"
           }
         },
         "meta": {
