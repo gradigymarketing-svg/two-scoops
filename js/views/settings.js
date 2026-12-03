@@ -1,9 +1,12 @@
 import { esc, sha256, toDateStr } from '../util.js';
 import { AVATARS } from '../decks.js';
+import { saveUserRecord } from './auth.js';
 
 export function mountSettings(el, ctx) {
   const { S, b, base, me } = ctx;
   let avatar = S.me.avatar;
+
+  b.get(`users/${b.uid}`).then(u => { S.user = u; const c = el.querySelector('#mk'); if (c && u) c.checked = !!u.marketingOptIn; }).catch(() => {});
 
   function render() {
     const hasPin = !!b.kv.get('pin');
@@ -35,6 +38,14 @@ export function mountSettings(el, ctx) {
         <button class="btn small" id="setpin">${hasPin ? 'Change PIN' : 'Set PIN'}</button>
         ${hasPin ? '<button class="btn ghost small" id="rmpin">Remove</button>' : ''}
       </div>
+    </section>
+
+    <section class="card">
+      <h3>Account</h3>
+      <p>${esc(b.email() || 'Signed in')}</p>
+      <label class="consent"><input type="checkbox" id="mk" ${S.user && S.user.marketingOptIn ? 'checked' : ''}>
+        <span>Email me reminders, tips and offers. <em>Optional.</em></span></label>
+      <button class="btn ghost small danger" id="signout">Sign out</button>
     </section>
 
     <section class="card">
@@ -71,6 +82,14 @@ export function mountSettings(el, ctx) {
       b.kv.set('pin', await sha256(v)); ctx.toast('PIN set', '🔒'); render();
     });
     el.querySelector('#rmpin')?.addEventListener('click', () => { b.kv.del('pin'); ctx.toast('PIN removed'); render(); });
+    el.querySelector('#mk').addEventListener('change', async e => {
+      try { S.user = await saveUserRecord(b, { marketingOptIn: e.target.checked }); ctx.toast(e.target.checked ? 'You\'ll get our emails 💌' : 'Unsubscribed', '✉️'); }
+      catch (err) { e.target.checked = !e.target.checked; ctx.toast('Could not save', '⚠️'); }
+    });
+    el.querySelector('#signout').addEventListener('click', async () => {
+      if (!confirm('Sign out of this device?')) return;
+      await b.signOut(); location.hash = ''; location.reload();
+    });
     el.querySelector('#leave').addEventListener('click', () => {
       if (confirm('Leave this room? You can rejoin with the code if there is space.')) ctx.leaveRoom();
     });
