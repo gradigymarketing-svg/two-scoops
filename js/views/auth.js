@@ -93,3 +93,35 @@ export function mountAuth(root, b, onDone) {
   }
   render();
 }
+
+// Shown until the person clicks the link in the verification email.
+export function mountVerify(root, b, onDone) {
+  function render(msg = '', ok = false) {
+    root.innerHTML = `
+    <div class="welcome">
+      <div class="hero-mascot">${mascot(96, 'bounce')}</div>
+      <h1>Check your email 💌</h1>
+      <p class="sub">We sent a verification link to<br><b>${esc(b.email())}</b></p>
+      <div class="card">
+        <p class="muted">Tap the link in that email, then come back here. Check your spam folder if you can't see it. This keeps Two Scoops safe for real couples only.</p>
+        <p id="msg" class="${ok ? 'ok' : 'err'}" role="alert" style="min-height:1.2em">${esc(msg)}</p>
+        <button class="btn" id="chk">I've verified my email</button>
+        <button class="btn ghost small" id="resend" style="margin-top:8px">Resend the email</button>
+        <p class="center tiny" style="margin-top:12px"><a href="#" id="out">Use a different email (sign out)</a></p>
+      </div>
+    </div>`;
+    root.querySelector('#chk').addEventListener('click', async e => {
+      e.target.disabled = true;
+      try {
+        if (await b.refreshVerified()) return onDone();
+        render('Not verified yet. Tap the link in the email first.');
+      } catch (err) { render(ERR[err.code] || 'Could not check. Try again.'); }
+    });
+    root.querySelector('#resend').addEventListener('click', async () => {
+      try { await b.resendVerification(); render('Sent again. Check your inbox.', true); }
+      catch (err) { render(ERR[err.code] || 'Could not send. Try again in a minute.'); }
+    });
+    root.querySelector('#out').addEventListener('click', async e => { e.preventDefault(); await b.signOut(); location.reload(); });
+  }
+  render();
+}
