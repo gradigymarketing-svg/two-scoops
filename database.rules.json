@@ -54,6 +54,63 @@
               ".validate": "newData.hasChildren(['img', 'ts']) && newData.child('img').isString() && newData.child('img').val().length <= 300000"
             }
           }
+        },
+        "cycle": {
+          "$uid": {
+            ".read": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists() && $uid === auth.uid",
+            ".write": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists() && $uid === auth.uid"
+          }
+        },
+        "care": {
+          ".read": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+          "$uid": {
+            ".write": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists() && $uid === auth.uid"
+          }
+        },
+        "carerun": {
+          ".read": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+          "$id": {
+            ".write": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+            ".validate": "newData.hasChildren(['text','ts']) && newData.child('text').isString() && newData.child('text').val().length <= 80"
+          }
+        },
+        "bucket": {
+          ".read": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+          "$id": {
+            ".write": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+            ".validate": "newData.hasChildren(['text','ts']) && newData.child('text').isString() && newData.child('text').val().length <= 120"
+          }
+        },
+        "events": {
+          ".read": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+          "$id": {
+            ".write": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+            ".validate": "newData.hasChildren(['title','date','ts']) && newData.child('title').isString() && newData.child('title').val().length <= 60 && newData.child('date').isString() && newData.child('date').val().length <= 10"
+          }
+        },
+        "nudge": {
+          ".read": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+          "$id": {
+            ".write": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists() && !data.exists()",
+            ".validate": "newData.hasChildren(['from','text','ts']) && newData.child('from').val() === auth.uid && newData.child('text').isString() && newData.child('text').val().length <= 80"
+          }
+        },
+        "notes": {
+          ".read": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+          "$id": {
+            ".write": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists() && !data.exists()",
+            ".validate": "newData.hasChildren(['uid','text','ts']) && newData.child('uid').val() === auth.uid && newData.child('text').isString() && newData.child('text').val().length <= 300"
+          }
+        },
+        "opened": {
+          ".read": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+          ".write": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()"
+        },
+        "mood": {
+          ".read": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+          "$uid": {
+            ".write": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists() && $uid === auth.uid"
+          }
         }
       }
     }

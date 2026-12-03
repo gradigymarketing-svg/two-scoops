@@ -89,3 +89,15 @@ database.rules.json   security rules (paste into Firebase console)
 - **Colours:** change the CSS variables at the top of `css/style.css`.
 - **Wheel options:** edit in the app (saved on that device) or change defaults in `js/decks.js`.
 - **Ideas to add next:** love-note jar, shared bucket list, anniversary reminders, 36 questions to fall in love, mood check-in.
+
+## Care + Ours (new)
+
+**Care tab 🌸** – period care for two, built around what research says couples need:
+- *My cycle* is **private by default** (`cycle/<uid>` is readable only by its owner). She picks exactly what to share (dates/phase, today's check-in, comfort list) and can stop at any time, which deletes the shared summary (`care/<uid>`).
+- Daily check-in: pain, mood, and a "what I need today" picker.
+- *Support* view for the partner: phase-aware Care Coach (try / say / skip), her asks for today, comfort list, one-tap sweet nudges, a shared Care Run shopping list, a Period-IQ quiz and conversation starters.
+- Cycle phases are estimates from averages. Evidence for strict "cycle syncing" is limited, so her check-in always wins.
+
+**Ours 💌** – love-note jar (sealed until opened), shared bucket list, special dates / anniversaries, deep-talk questions, plus a daily mood check-in on Home.
+
+After pulling these changes, **re-publish `database.rules.json`** in Firebase console → Realtime Database → Rules (new nodes: cycle, care, carerun, bucket, events, nudge, notes, opened, mood).
