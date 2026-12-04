@@ -103,6 +103,7 @@ export function mountHome(el, ctx) {
       <a class="tile grape" href="#/wheel"><span>🎡</span><b>Date Wheel</b><small>Can't decide?</small></a>
       <a class="tile rose" href="#/care"><span>🌸</span><b>Care</b><small>Period support, private</small></a>
       <a class="tile grape" href="#/spicy"><span>🌶️</span><b>Late Night</b><small>18+ games for two</small></a>
+      <a class="tile mint" href="#/ghar"><span>🏡</span><b>Our Home</b><small>Walk around together</small></a>
       <a class="tile peach" href="#/ours"><span>💌</span><b>Ours</b><small>Notes, bucket list, dates</small></a>
     </section>
 
