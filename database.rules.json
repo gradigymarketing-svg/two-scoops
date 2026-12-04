@@ -15,7 +15,7 @@
           ".read": "auth != null && auth.token.email_verified === true",
           "$uid": {
             ".write": "auth != null && auth.token.email_verified === true && auth.uid === $uid && (data.exists() || !root.child('rooms').child($room).child('full').exists())",
-            ".validate": "newData.hasChildren(['name', 'avatar']) && newData.child('name').isString() && newData.child('name').val().length <= 24 && newData.child('avatar').isString() && newData.child('avatar').val().length <= 8 && (!newData.child('gender').exists() || newData.child('gender').val() === 'f' || newData.child('gender').val() === 'm')"
+            ".validate": "newData.hasChildren(['name', 'avatar']) && newData.child('name').isString() && newData.child('name').val().length <= 24 && newData.child('avatar').isString() && newData.child('avatar').val().length <= 8 && (!newData.child('gender').exists() || newData.child('gender').val() === 'f' || newData.child('gender').val() === 'm') && (!newData.child('photo').exists() || (newData.child('photo').isString() && newData.child('photo').val().length <= 24000)) && (!newData.child('bio').exists() || (newData.child('bio').isString() && newData.child('bio').val().length <= 60)) && (!newData.child('color').exists() || newData.child('color').val().matches(/^#[0-9a-fA-F]{6}$/))"
           }
         },
         "pass": {
@@ -175,6 +175,20 @@
           "plant": {
             ".write": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
             ".validate": "newData.hasChildren(['n','last']) && newData.child('n').isNumber()"
+          }
+        },
+        "presence": {
+          ".read": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+          "$uid": {
+            ".write": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists() && auth.uid === $uid",
+            ".validate": "newData.hasChildren(['ts','on']) && newData.child('ts').isNumber() && newData.child('on').isBoolean()"
+          }
+        },
+        "rewards": {
+          ".read": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+          "$uid": {
+            ".write": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists() && auth.uid === $uid",
+            ".validate": "newData.hasChildren(['streak','last','hearts']) && newData.child('streak').isNumber() && newData.child('hearts').isNumber() && newData.child('hearts').val() >= 0 && newData.child('hearts').val() <= 1000000 && newData.child('last').isString() && newData.child('last').val().length <= 10"
           }
         }
       }
