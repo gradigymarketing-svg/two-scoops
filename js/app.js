@@ -1,5 +1,6 @@
 import { loadBackend } from './backend.js';
-import { $, $$, esc, sha256 } from './util.js';
+import { $, $$, esc, sha256, avHTML, agoText } from './util.js';
+import './pwa.js';
 import { mountWelcome } from './views/welcome.js';
 import { mountAuth, mountVerify } from './views/auth.js';
 import { mountHome } from './views/home.js';
@@ -14,13 +15,14 @@ import { mountSpicy } from './views/spicy.js';
 import { mountLevels } from './views/levels.js';
 import { mountPlan } from './views/plan.js';
 import { mountGhar } from './views/ghar.js';
+import { mountRewards } from './rewards.js';
 import { makeAward } from './xp.js';
 
 const S = {
   b: null, uid: null,
   me: { name: '', avatar: '🍓' },
   room: null, base: '',
-  members: {}, meta: {}, order: [], partner: null,
+  members: {}, meta: {}, order: [], partner: null, presence: {},
 };
 const stateListeners = new Set();
 let award = () => {};
@@ -63,6 +65,7 @@ function makeCtx() {
     enterRoom,
     leaveRoom,
     updateHeader,
+    partnerStatus, paintPresence,
   };
 }
 
@@ -113,7 +116,8 @@ function renderShell() {
 }
 function updateHeader() {
   const p = $('#pair');
-  if (p) p.textContent = `${S.me.avatar} 💗 ${S.partner ? S.partner.avatar : '❔'}`;
+  if (p) p.innerHTML = `${avHTML(S.me, 'sm')} 💗 ${S.partner ? avHTML(S.partner, 'sm') + '<i class="pdot" data-pdot></i>' : '❔'}`;
+  paintPresence();
 }
 function setBadge(n) {
   unread = n;
@@ -134,6 +138,7 @@ const VIEWS = {
   levels: mountLevels,
   plus: mountPlan,
   ghar: mountGhar,
+  rewards: mountRewards,
   us: mountSettings,
 };
 function route() {
@@ -145,11 +150,39 @@ function route() {
   window.scrollTo(0, 0);
   const view = VIEWS[name] || VIEWS.home;
   try { cleanup = view(el, makeCtx(), rest) || null; } catch (e) { console.error(e); el.innerHTML = `<p class="err">Something went wrong: ${esc(e.message)}</p>`; }
-  const tab = name === 'play' || name === 'wheel' || name === 'spicy' ? 'games' : name === 'ours' || name === 'levels' ? 'home' : name === 'plus' ? 'us' : name === 'ghar' ? 'home' : name;
+  const tab = name === 'play' || name === 'wheel' || name === 'spicy' ? 'games' : name === 'ours' || name === 'levels' ? 'home' : name === 'plus' ? 'us' : name === 'ghar' || name === 'rewards' ? 'home' : name;
   $$('.tabs a').forEach(a => a.classList.toggle('active', a.dataset.tab === tab));
+  paintPresence();
   if (name === 'chat') { S.b.kv.set('lastread', String(Date.now())); setBadge(0); }
 }
 window.addEventListener('hashchange', route);
+
+/* ---------- online / offline status ---------- */
+let beatT = null;
+const showPresence = () => !S.b || S.b.kv.get('showpresence') !== '0';
+function beat(visible = document.visibilityState !== 'hidden') {
+  if (!S.room || !S.uid) return;
+  S.b.set(`${S.base}/presence/${S.uid}`, { ts: Date.now(), on: !!(visible && showPresence()) }).catch(() => {});
+}
+function startPresence() {
+  stopPresence(); beat();
+  beatT = setInterval(() => beat(), 25000);
+}
+function stopPresence() { if (beatT) clearInterval(beatT); beatT = null; }
+document.addEventListener('visibilitychange', () => beat());
+window.addEventListener('pagehide', () => beat(false));
+function partnerStatus() {
+  const pu = S.order.find(u => u !== S.uid);
+  const p = pu && S.presence[pu];
+  const online = !!(p && p.on && Date.now() - p.ts < 70000);
+  return { online, ts: p ? p.ts : 0, known: !!p };
+}
+function paintPresence() {
+  const st = partnerStatus();
+  $$('[data-pdot]').forEach(n => n.classList.toggle('on', st.online));
+  $$('[data-ptext]').forEach(n => { n.textContent = !S.partner ? '' : st.online ? 'Online now' : st.known ? `Last seen ${agoText(st.ts)}` : 'Not seen yet'; n.classList.toggle('online', st.online); });
+}
+setInterval(paintPresence, 20000);
 
 /* ---------- room lifecycle ---------- */
 async function enterRoom(code) {
@@ -163,6 +196,8 @@ async function enterRoom(code) {
     roomOffs.push(S.b.on(`${S.base}/members`, m => { S.members = m || {}; emit(); done('members'); }));
     roomOffs.push(S.b.on(`${S.base}/meta`, m => { S.meta = m || {}; emit(); done('meta'); }));
   });
+  roomOffs.push(S.b.on(`${S.base}/presence`, v => { S.presence = v || {}; paintPresence(); }, { onError: () => {} }));
+  startPresence(); roomOffs.push(stopPresence);
   // chat badge
   roomOffs.push(S.b.on(`${S.base}/chat`, data => {
     const last = Number(S.b.kv.get('lastread') || 0);

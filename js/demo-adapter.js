@@ -174,6 +174,8 @@ function startBot(room) {
   });
 
 
+  const here = () => backend.set(`${base}/presence/${BOT}`, { ts: Date.now(), on: true });
+  here(); setInterval(here, 20000);
   // Our Home: the bot wanders the house and answers emotes.
   {
     const spots = [[60, 100], [150, 120], [250, 100], [100, 320], [270, 300], [140, 150], [250, 60]];

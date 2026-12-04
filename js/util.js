@@ -106,3 +106,37 @@ export function confetti(emojis = ['🍦', '🍓', '💗', '✨', '🍒']) {
   document.body.appendChild(box);
   setTimeout(() => box.remove(), 2800);
 }
+
+// Avatar: the uploaded photo if there is one, else the emoji. m = a member record.
+export function avHTML(m, cls = '') {
+  m = m || {};
+  const col = /^#[0-9a-fA-F]{6}$/.test(m.color || '') ? m.color : '';
+  if (m.photo && /^data:image\//.test(m.photo)) return `<img class="avimg ${cls}" src="${esc(m.photo)}" alt="" ${col ? `style="border-color:${col}"` : ''}>`;
+  return `<span class="avemo ${cls}" ${col ? `style="background:${col}33;border-color:${col}"` : ''}>${esc(m.avatar || '🍓')}</span>`;
+}
+
+// Centre-crop a photo to a small square JPEG (profile picture).
+export function cropSquare(file, size = 128, quality = 0.72) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const s = Math.min(img.width, img.height);
+      const c = document.createElement('canvas'); c.width = c.height = size;
+      c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, size, size);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL('image/jpeg', quality));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not read that photo')); };
+    img.src = url;
+  });
+}
+
+export function agoText(ts) {
+  const m = Math.floor((Date.now() - ts) / 60000);
+  if (m < 1) return 'just now';
+  if (m < 60) return m + ' min ago';
+  const h = Math.floor(m / 60);
+  if (h < 24) return h + ' h ago';
+  return Math.floor(h / 24) + ' d ago';
+}

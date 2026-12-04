@@ -18,6 +18,7 @@ export const KINDS = {
   care: { xp: 6, label: 'Sent care' },
   bucket: { xp: 10, label: 'Bucket list win' },
   deep: { xp: 8, label: 'Deep talk' },
+  daily: { xp: 5, label: 'Daily gift' },
 };
 export const QUESTS = [
   { id: 'play', icon: '🎮', title: 'Play a round', kinds: ['game', 'spicy', 'ynm'] },
