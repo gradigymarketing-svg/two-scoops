@@ -7,5 +7,7 @@ export default {
   authDomain: 'two-scoops-333bd.firebaseapp.com',
   databaseURL: 'https://two-scoops-333bd-default-rtdb.asia-southeast1.firebasedatabase.app',
   projectId: 'two-scoops-333bd',
+  // Set to true only after the billing functions in /functions are deployed (see README, Subscriptions).
+  billingLive: false,
   appId: '1:978401536376:web:6e9c5fd9f5bff494c4808d',
 };

@@ -126,3 +126,21 @@ Demo mode skips the sign-in screen; add `?auth` to the URL to see it.
 ## Plus passes (free taste of Plus)
 
 Late Night's **Steamy** level needs Plus. Every couple gets a **free Plus hour a day**, and every 7 days of shared streak earns a **24-hour pass**. A pass belongs to the room, so when one partner starts it both unlock. Passes are stored at `rooms/<room>/pass/<id>`, are write-once, and the rules cap their length. They are written from the app, so they are a soft gate; paid Plus will use a flag only your server can write. No ads yet: opt-in rewarded ads are planned for later (see the monetization plan).
+
+## Subscriptions (Two Scoops Plus)
+
+One couple subscription, paid in INR through Razorpay (UPI AutoPay, cards, netbanking). Prices: ₹99/month, ₹799/year (both with a 7-day first-time trial), ₹199 one-off 3-month pass.
+
+How it fits together: the app opens Razorpay Checkout; Razorpay calls the `razorpayWebhook` function; the function writes `rooms/<room>/pass/paid`; the app already unlocks Plus from `pass/*`. Clients cannot write `pass/paid` (the rules only allow `d-` and `s-` ids), so access cannot be faked from the browser.
+
+Money lands in the bank account you add in the Razorpay Dashboard (Settings, Bank Accounts). No bank or card details are ever stored in this repo or app.
+
+Setup (once):
+1. Razorpay: create an account, finish KYC, add your settlement bank account, enable Subscriptions. Start in Test Mode.
+2. Run `RAZORPAY_KEY_ID=... RAZORPAY_KEY_SECRET=... node tools/create-razorpay-plans.js` on your computer. It prints `PLAN_MONTHLY` and `PLAN_YEARLY`.
+3. Copy `functions/env.example` to `functions/.env` and fill in the key id and the two plan ids.
+4. Firebase: upgrade the project to the Blaze plan (pay-as-you-go; low volume stays inside the free quota). Then, in the repo folder: `firebase functions:secrets:set RAZORPAY_KEY_SECRET`, `firebase functions:secrets:set RAZORPAY_WEBHOOK_SECRET`, then `firebase deploy --only functions`.
+5. Razorpay Dashboard, Webhooks: URL `https://asia-south1-two-scoops-333bd.cloudfunctions.net/razorpayWebhook`, the same webhook secret, events `subscription.authenticated`, `subscription.charged`, `subscription.cancelled`, `subscription.halted`, `subscription.completed`, `payment.captured`.
+6. Test with Razorpay test keys, then switch to live keys and set `billingLive: true` in `firebase-config.js`.
+
+Never paste the Razorpay key secret into chat, the repo or the app. Only the key id (public) goes in `functions/.env`.
