@@ -16,7 +16,14 @@ export function plusState(passes, now = Date.now()) {
   return { active: until > now, until, kind, left: Math.max(0, until - now) };
 }
 
+export const PLANS = {
+  monthly: { label: 'Monthly', price: '₹99', per: 'per month', note: 'Cancel any time' },
+  yearly: { label: 'Yearly', price: '₹799', per: 'per year', note: 'Save about 33%', best: true },
+  quarter: { label: '3 months', price: '₹199', per: 'one-off', note: 'No auto-renew' },
+};
+
 export const fmtLeft = ms => {
+  if (ms >= 2 * DAY) return Math.round(ms / DAY) + ' days';
   const m = Math.ceil(ms / 60000);
   if (m >= 90) return Math.round(m / 60) + ' h';
   return m + ' min';
@@ -37,13 +44,14 @@ export function plusCardHTML(passes, streak, { compact = false, reason = '' } = 
   const hour = canClaimHour(passes), sp = canClaimStreak(passes, streak);
   if (st.active) {
     return `<section class="card plus-card on"><div class="plus-row"><span class="plus-ic">✨</span>
-      <div><b>Plus is on</b><div class="muted tiny">${fmtLeft(st.left)} left for you both${st.kind === 'streak' ? ' (streak pass)' : ''}</div></div></div>
+      <div><b>Plus is on</b><div class="muted tiny">${fmtLeft(st.left)} left for you both${st.kind === 'streak' ? ' (streak pass)' : st.kind === 'paid' ? ' (subscription)' : ''}</div></div></div>
       ${sp ? `<button class="btn small" data-plus="streak">🔥 Claim your streak pass (24 h)</button>` : ''}</section>`;
   }
   return `<section class="card plus-card"><div class="plus-row"><span class="plus-ic">✨</span>
     <div><b>${reason || 'Two Scoops Plus, free for an hour'}</b>
     <div class="muted tiny">Try the Plus extras together. ${hour ? 'Your free hour for today is ready.' : 'Today\'s free hour is used. Come back tomorrow.'}</div></div></div>
     ${hour ? `<button class="btn small" data-plus="hour">Start my free Plus hour</button>` : ''}
+    <a class="btn ghost small" href="#/plus">See Plus plans</a>
     ${sp ? `<button class="btn small" data-plus="streak">🔥 Claim your streak pass (24 h)</button>` : ''}
     ${!hour && !sp && !compact ? '<p class="muted tiny" style="margin:6px 0 0">Keep your streak going: every 7 days earns a 24-hour pass.</p>' : ''}</section>`;
 }

@@ -88,6 +88,8 @@ const backend = {
     return a.uid;
   },
   async resetPassword(email) { return true; },
+  // demo: pretend the server confirmed payment
+  async callFn(name, data) { return { demo: true }; },
   async signOut() { session.del('demo_email'); },
 
   async get(path) { return getp(path); },

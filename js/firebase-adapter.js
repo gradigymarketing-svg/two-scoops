@@ -9,7 +9,9 @@ import {
   remove as fbRemove, onValue, runTransaction, query, limitToLast,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 
-let db, auth;
+import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js';
+
+let db, auth, fapp;
 
 const kv = {
   get: k => localStorage.getItem('ts_' + k),
@@ -23,7 +25,7 @@ const backend = {
   uid: null,
 
   async init(cfg) {
-    const app = initializeApp(cfg);
+    const app = fapp = initializeApp(cfg);
     auth = getAuth(app);
     db = getDatabase(app);
     // wait for the persisted session (if any). No more anonymous sign-in for new people.
@@ -63,6 +65,12 @@ const backend = {
   },
   resetPassword(email) { return sendPasswordResetEmail(auth, email); },
   async signOut() { await fbSignOut(auth); backend.uid = null; },
+
+  // call a server function (billing). Needs the functions in /functions deployed.
+  async callFn(name, data) {
+    const r = await httpsCallable(getFunctions(fapp, 'asia-south1'), name)(data);
+    return r.data;
+  },
 
   async get(path) { return (await fbGet(ref(db, path))).val(); },
   set(path, val) { return fbSet(ref(db, path), val); },

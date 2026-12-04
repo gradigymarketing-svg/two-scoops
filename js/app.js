@@ -12,6 +12,7 @@ import { mountCare } from './views/care.js';
 import { mountOurs } from './views/ours.js';
 import { mountSpicy } from './views/spicy.js';
 import { mountLevels } from './views/levels.js';
+import { mountPlan } from './views/plan.js';
 import { makeAward } from './xp.js';
 
 const S = {
@@ -130,6 +131,7 @@ const VIEWS = {
   ours: mountOurs,
   spicy: (el, ctx, rest) => mountSpicy(el, ctx, rest),
   levels: mountLevels,
+  plus: mountPlan,
   us: mountSettings,
 };
 function route() {
@@ -141,7 +143,7 @@ function route() {
   window.scrollTo(0, 0);
   const view = VIEWS[name] || VIEWS.home;
   try { cleanup = view(el, makeCtx(), rest) || null; } catch (e) { console.error(e); el.innerHTML = `<p class="err">Something went wrong: ${esc(e.message)}</p>`; }
-  const tab = name === 'play' || name === 'wheel' || name === 'spicy' ? 'games' : name === 'ours' || name === 'levels' ? 'home' : name;
+  const tab = name === 'play' || name === 'wheel' || name === 'spicy' ? 'games' : name === 'ours' || name === 'levels' ? 'home' : name === 'plus' ? 'us' : name;
   $$('.tabs a').forEach(a => a.classList.toggle('active', a.dataset.tab === tab));
   if (name === 'chat') { S.b.kv.set('lastread', String(Date.now())); setBadge(0); }
 }
