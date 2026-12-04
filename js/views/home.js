@@ -1,13 +1,14 @@
-import { esc, mascot, daysBetween, nextMonthiversary, nextMilestone } from '../util.js';
+import { esc, avHTML, mascot, daysBetween, nextMonthiversary, nextMilestone } from '../util.js';
 import { GAMES } from '../decks.js';
 import { MOODS, MOOD_BY_ID, cycleInfo } from '../cycle.js';
 import { daysUntil } from './ours.js';
 import { levelInfo, streakInfo, questState } from '../xp.js';
 import { plusCardHTML, bindPlusCard, plusState } from '../plus.js';
+import { dailyCardHTML, bindGift } from '../rewards.js';
 
 export function mountHome(el, ctx) {
   const { S, b, base, me } = ctx;
-  let xp = null, act = null, play = null, stats = null, moods = null, events = null, theirCare = null, myCyc = null, passes = {};
+  let rewards = {}, xp = null, act = null, play = null, stats = null, moods = null, events = null, theirCare = null, myCyc = null, passes = {};
   const offs = [];
 
   const today = new Date().toDateString();
@@ -64,7 +65,8 @@ export function mountHome(el, ctx) {
     el.innerHTML = `
     <section class="hero card">
       ${mascot(88, 'bounce')}
-      <div class="names">${esc(S.me.avatar)} ${esc(S.me.name)} <span class="heart">💗</span> ${partner ? esc(partner.avatar) + ' ' + esc(partner.name) : '…'}</div>
+      <div class="names">${avHTML(S.me, 'md')} ${esc(S.me.name)} <span class="heart">💗</span> ${partner ? avHTML(partner, 'md') + '<i class="pdot" data-pdot></i> ' + esc(partner.name) : '…'}</div>
+      ${partner ? '<div class="muted tiny" data-ptext></div>' : ''}
       ${days != null
         ? `<div class="big-count"><b>${days < 0 ? 0 : days}</b><span>days together</span></div>
            <div class="chips">
@@ -91,6 +93,7 @@ export function mountHome(el, ctx) {
     ${live ? `<a class="banner" href="#/play/${play.game}">${GAMES[play.game].emoji} ${esc(partner.name)} is playing ${esc(GAMES[play.game].title)}. <b>Join</b></a>` : ''}
 
     ${levelStrip()}
+    ${dailyCardHTML(rewards, me, ctx.partnerUid())}
     ${plusCardHTML(passes, streakNow(), { compact: true })}
     ${careBanner()}
     ${moodCard(partner)}
@@ -124,6 +127,8 @@ export function mountHome(el, ctx) {
       ctx.award('mood');
     });
     bindPlusCard(el, ctx, passes, streakNow());
+    bindGift(el, ctx, () => rewards, () => {});
+    ctx.paintPresence();
     el.querySelector('#bot')?.addEventListener('click', () => b.addBot(S.room));
     el.querySelector('#poke')?.addEventListener('click', async e => {
       await b.set(`${base}/poke`, { from: me, ts: Date.now() });
@@ -133,6 +138,7 @@ export function mountHome(el, ctx) {
     });
   }
 
+  offs.push(b.on(`${base}/rewards`, v => { rewards = v || {}; render(); }, { onError: () => {} }));
   offs.push(b.on(`${base}/pass`, v => { passes = v || {}; render(); }, { last: 40, onError: () => {} }));
   const tick = setInterval(() => { if (plusState(passes).active || plusState(passes).until > Date.now() - 60000) render(); }, 30000);
   offs.push(() => clearInterval(tick));

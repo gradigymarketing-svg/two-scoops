@@ -4,6 +4,8 @@
 // Data (all under rooms/<room>/world): pos/<uid> {x,y,ts}, emote {by,k,ts}, note {text,by,ts},
 // cook {by,ts,done,day}, plant {n,last}. Works asynchronously: your partner's last place is shown when they're away.
 import { esc, toDateStr } from '../util.js';
+const imgs = new Map();
+const photoImg = m => { if (!m || !m.photo) return null; let i = imgs.get(m.photo); if (!i) { i = new Image(); i.src = m.photo; imgs.set(m.photo, i); } return i.complete && i.naturalWidth ? i : null; };
 
 const W = 320, H = 400, SPEED = 95;
 const ROOMS = [
@@ -151,13 +153,17 @@ export function mountGhar(el, ctx) {
 
   /* ---- drawing ---- */
   function wallLine(x1, y1, x2, y2) { g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); }
-  function avatar(x, y, em, name, alpha, tag, key) {
+  function avatar(x, y, mem, name, alpha, tag, key) {
+    const em = mem.avatar || '❔';
     const t = performance.now() / 300;
     const bob = Math.sin(t + x) * 1.5;
     g.globalAlpha = alpha;
     g.fillStyle = 'rgba(0,0,0,.12)'; g.beginPath(); g.ellipse(x, y + 12, 11, 4, 0, 0, 7); g.fill();
     g.fillStyle = '#fff'; g.strokeStyle = '#ff7aa5'; g.lineWidth = 2; g.beginPath(); g.arc(x, y + bob, 15, 0, 7); g.fill(); g.stroke();
-    g.font = '19px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText(em, x, y + bob + 1);
+    const pi = photoImg(mem);
+    if (pi) { g.save(); g.beginPath(); g.arc(x, y + bob, 13, 0, 7); g.clip(); g.drawImage(pi, x - 13, y + bob - 13, 26, 26); g.restore(); }
+    else { g.font = '19px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText(em, x, y + bob + 1); }
+    g.textAlign = 'center'; g.textBaseline = 'middle';
     g.font = 'bold 10px sans-serif'; g.fillStyle = '#5b3a29'; g.fillText(name + (tag || ''), x, y + 28);
     const em2 = emotes[key];
     if (em2 && em2.until > performance.now()) { const f = (em2.until - performance.now()) / 3000; g.font = '26px serif'; g.globalAlpha = Math.min(1, f * 2); g.fillText(EMOTES[em2.k][0], x, y - 26 - (1 - f) * 14); }
@@ -186,8 +192,8 @@ export function mountGhar(el, ctx) {
     }
     if (note) { g.font = '11px sans-serif'; g.fillStyle = '#fff6a8'; g.fillRect(268, 126, 46, 34); g.fillStyle = '#5b3a29'; g.font = '8px sans-serif'; g.textAlign = 'left'; const words = note.text.slice(0, 40); g.fillText(words.slice(0, 10), 271, 138); g.fillText(words.slice(10, 20), 271, 148); g.fillText(words.slice(20, 30), 271, 158); }
     const act = partner.seen && Date.now() - partner.ts < 45000;
-    if (pu && partner.seen) avatar(partner.x, partner.y, partnerAv(), partnerName(), act ? 1 : .45, act ? '' : ' 💤', pu);
-    avatar(mePos.x, mePos.y, S.me.avatar, 'You', 1, '', me);
+    if (pu && partner.seen) avatar(partner.x, partner.y, ctx.partner() || {}, partnerName(), act ? 1 : .45, act ? '' : ' 💤', pu);
+    avatar(mePos.x, mePos.y, S.me, 'You', 1, '', me);
     for (const p of particles) { g.globalAlpha = Math.max(0, 1 - p.t); g.font = '16px serif'; g.textAlign = 'center'; g.fillText(p.e, p.x, p.y); }
     g.globalAlpha = 1;
     g.textAlign = 'left';

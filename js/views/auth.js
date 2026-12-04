@@ -1,4 +1,5 @@
 import { esc, mascot } from '../util.js';
+import { installHTML, bindInstall } from '../pwa.js';
 
 const ERR = {
   'auth/email-already-in-use': 'That email already has an account. Try signing in.',
@@ -56,7 +57,9 @@ export function mountAuth(root, b, onDone) {
           ${mode === 'reset' ? '<a href="#" data-m="signin">Back to sign in</a>' : ''}
         </p>
       </form>
+      ${installHTML()}
     </div>`;
+    bindInstall(root);
     root.querySelectorAll('[data-m]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); mode = a.dataset.m; render(); }));
     root.querySelector('#f').addEventListener('submit', submit);
   }
