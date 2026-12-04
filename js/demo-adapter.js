@@ -173,6 +173,21 @@ function startBot(room) {
     }
   });
 
+
+  // Our Home: the bot wanders the house and answers emotes.
+  {
+    const spots = [[60, 100], [150, 120], [250, 100], [100, 320], [270, 300], [140, 150], [250, 60]];
+    const move = () => { const [x, y] = pick(spots); backend.set(`${base}/world/pos/${BOT}`, { x, y, ts: Date.now() }); };
+    move(); setInterval(move, 7000);
+    let lastEmote = Date.now();
+    backend.on(`${base}/world/emote`, e => {
+      if (!e || e.by === BOT || e.ts <= lastEmote) return;
+      lastEmote = e.ts;
+      const back = { hug: 'hug', kiss: 'love', hold: 'hold', five: 'five', dance: 'dance', love: 'kiss', call: 'hug' }[e.k];
+      if (back) setTimeout(() => { lastEmote = Date.now() + 100; backend.set(`${base}/world/emote`, { by: BOT, k: back, ts: Date.now() }); }, 1500);
+    });
+  }
+
   backend.on(`${base}/poke`, p => {
     if (p && p.from !== BOT && p.ts > lastPoke) {
       lastPoke = p.ts;
