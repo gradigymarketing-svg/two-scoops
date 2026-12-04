@@ -279,3 +279,30 @@ input[type=date], input[type=number], input[type=text] { max-width: 100%; box-si
 .ghar-emotes button { background: #fff6f9; border: 2px solid var(--pink); border-radius: 12px; padding: 6px 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; }
 .ghar-emotes button span { font-size: 20px; } .ghar-emotes button small { font-size: 9px; color: #8a6a5a; }
 .ghar-emotes button:active { transform: scale(.94); }
+
+/* avatars, presence, install, rewards */
+.avimg, .avemo { display: inline-block; width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff; vertical-align: middle; object-fit: cover; text-align: center; line-height: 24px; font-size: 16px; background: #fff0f4; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.avimg.sm, .avemo.sm { width: 28px; height: 28px; }
+.avimg.md, .avemo.md { width: 40px; height: 40px; line-height: 36px; font-size: 22px; }
+.avimg.lg, .avemo.lg { width: 88px; height: 88px; line-height: 82px; font-size: 46px; border-width: 3px; }
+.pair { display: inline-flex; align-items: center; gap: 4px; }
+.pdot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: #b9b2ac; border: 2px solid #fff; margin-left: -9px; align-self: flex-end; box-shadow: 0 0 0 1px rgba(0,0,0,.08); }
+.pdot.on { background: #2ecc71; }
+[data-ptext].online { color: #1f9d57; font-weight: 700; }
+.profile-pic { display: flex; align-items: center; gap: 16px; margin-bottom: 6px; }
+.profile-pic .btn { display: inline-block; text-align: center; }
+.swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+.swatches button { width: 34px; height: 34px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.15); cursor: pointer; }
+.swatches button.on { box-shadow: 0 0 0 3px var(--pink-d); }
+.install { margin: 10px 0 0; text-align: center; }
+.install .btn { display: inline-block; }
+.gift-row { display: flex; gap: 12px; align-items: center; margin-bottom: 6px; }
+.gift-ic { font-size: 30px; }
+.gift-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin: 10px 0; }
+.gift-day { background: #fff6f9; border: 2px solid var(--line); border-radius: 12px; padding: 6px 0; text-align: center; display: flex; flex-direction: column; gap: 2px; }
+.gift-day small { font-size: 9px; color: #8a6a5a; } .gift-day span { font-size: 18px; } .gift-day b { font-size: 11px; }
+.gift-day.done { background: #e6f8ee; border-color: #8fd9b0; }
+.gift-day.today { border-color: var(--pink-d); background: #fff0f4; transform: scale(1.06); }
+.ms-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed var(--line); }
+.ms-row.done { color: #1f9d57; }
+.plus-card .btn { display: inline-block; margin: 4px 6px 0 0; white-space: nowrap; }
