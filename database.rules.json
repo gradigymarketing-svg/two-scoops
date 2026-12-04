@@ -151,6 +151,31 @@
               ".write": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists() && $uid === auth.uid"
             }
           }
+        },
+        "world": {
+          ".read": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+          "pos": {
+            "$uid": {
+              ".write": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists() && auth.uid === $uid",
+              ".validate": "newData.hasChildren(['x','y','ts']) && newData.child('x').isNumber() && newData.child('y').isNumber()"
+            }
+          },
+          "emote": {
+            ".write": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+            ".validate": "newData.hasChildren(['by','k','ts']) && newData.child('by').val() === auth.uid && newData.child('k').isString() && newData.child('k').val().length <= 8"
+          },
+          "note": {
+            ".write": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+            ".validate": "newData.hasChildren(['text','by','ts']) && newData.child('by').val() === auth.uid && newData.child('text').isString() && newData.child('text').val().length <= 80"
+          },
+          "cook": {
+            ".write": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+            ".validate": "newData.hasChildren(['by','ts','day'])"
+          },
+          "plant": {
+            ".write": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+            ".validate": "newData.hasChildren(['n','last']) && newData.child('n').isNumber()"
+          }
         }
       }
     }
