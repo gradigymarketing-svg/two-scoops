@@ -146,7 +146,9 @@ Setup (once):
 Never paste the Razorpay key secret into chat, the repo or the app. Only the key id (public) goes in `functions/.env`.
 
 ## Story voices (ElevenLabs)
-Stories play with the phone's built-in voice by default. For a studio-quality voice, make MP3s on your own computer:
-`ELEVENLABS_API_KEY=... node tools/make-voice.mjs --voice <VOICE_ID>` (add `--dry` first to see the credit cost).
-Upload the resulting `audio/` folder to this repo. Any story with `audio/<story-id>.mp3` uses it automatically.
+Stories have three voice choices: Female narrator, Male narrator and Full cast (narrator plus a female and a male character).
+Until recordings exist, the app uses the phone's own voices (Full cast uses a woman's and a man's voice from the phone) and
+makes rain, fire, water and a music bed live. For studio quality, run on your own computer (add `--dry` first for the cost):
+`ELEVENLABS_API_KEY=... node tools/make-voice.mjs --set f,m,cast --female <ID> --male <ID>`
+then upload the resulting `audio/` folder to this repo. Any story with `audio/<set>/<story-id>.mp3` uses it automatically.
 Never put your API key in the repo or the app.
