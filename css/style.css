@@ -355,3 +355,11 @@ input[type=date], input[type=number], input[type=text] { max-width: 100%; box-si
 .st-try p { margin: 2px 0; }
 .st-actions { display: flex; gap: 10px; }
 .st-actions .btn { display: inline-block; text-align: center; }
+.st-voices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 6px; }
+.st-voices button { background: rgba(255,255,255,.12); border: 2px solid transparent; color: #fff; border-radius: 14px; padding: 8px 2px; font: inherit; font-size: 20px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.st-voices button span { font-size: 11px; color: #e9d9ff; }
+.st-voices button.on { border-color: var(--pink); background: rgba(255,157,184,.25); }
+.st-src { text-align: center; font-size: 12px; color: #d9c9ee; margin: 4px 0 10px; }
+.st-amb { display: flex; align-items: center; gap: 12px; justify-content: space-between; background: rgba(255,255,255,.08); border-radius: 14px; padding: 8px 12px; margin-bottom: 10px; font-size: 13px; }
+.st-amb input[type=range] { flex: 1; max-width: 140px; accent-color: var(--pink); }
+.st-amb .st-chk { flex: 0 0 auto; white-space: nowrap; }
