@@ -1,5 +1,5 @@
 // Network-first service worker: always tries fresh files, falls back to cache when offline.
-const CACHE = 'two-scoops-v11';
+const CACHE = 'two-scoops-v12';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => {
@@ -10,7 +10,7 @@ self.addEventListener('activate', e => {
 });
 self.addEventListener('fetch', e => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin || /\.mp3$/.test(new URL(req.url).pathname)) return;
   e.respondWith((async () => {
     try {
       const res = await fetch(req);
