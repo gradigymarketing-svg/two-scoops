@@ -92,6 +92,7 @@ function mountPlayer(el, ctx, story) {
   let voiceURI = LS.get('voice', '');
   let showText = LS.get('showText', false);
   let sleepMin = 0, sleepAt = 0, sleepTimer = null;
+  let au = null, useAudio = false, lastSave = 0;
   let playing = false, finished = false, token = 0, timer = null, watchdog = null, cur = null, wake = null, voices = [];
   const gated = story.heat >= 2 && !LS.get('okheat_' + story.id, false);
   const started = idx > 0;
@@ -109,6 +110,7 @@ function mountPlayer(el, ctx, story) {
   const unlock = () => { try { wake && wake.release(); } catch (e) { /* ignore */ } wake = null; };
 
   function stopSpeech() {
+    if (au) { try { au.pause(); } catch (e) { /* ignore */ } }
     token++;
     clearTimeout(timer); clearTimeout(watchdog);
     if (CAN_TTS) { try { speechSynthesis.cancel(); } catch (e) { /* ignore */ } }
@@ -143,6 +145,7 @@ function mountPlayer(el, ctx, story) {
     try { speechSynthesis.speak(u); } catch (e) { next(); }
   }
   function play(from) {
+    if (useAudio) { if (finished) { finished = false; au.currentTime = 0; } if (typeof from === 'number') au.currentTime = from; playing = true; lock(); au.playbackRate = rate; au.play().catch(() => { playing = false; paint(); }); paint(); return; }
     if (!CAN_TTS) return;
     if (typeof from === 'number') idx = Math.max(0, Math.min(items.length - 1, from));
     if (finished) { finished = false; idx = 0; }
@@ -153,14 +156,15 @@ function mountPlayer(el, ctx, story) {
     timer = setTimeout(() => run(t), 120);
     paint();
   }
-  function pause() { playing = false; stopSpeech(); unlock(); LS.set('pos_' + story.id, idx); paint(); }
+  function pause() { playing = false; stopSpeech(); unlock(); if (useAudio) LS.set('apos_' + story.id, au.currentTime); else LS.set('pos_' + story.id, idx); paint(); }
   function finish() {
     playing = false; finished = true; unlock(); clearTimeout(sleepTimer);
-    LS.set('pos_' + story.id, 0);
+    LS.set('pos_' + story.id, 0); LS.set('apos_' + story.id, 0);
     const d = LS.get('done', {}); d[story.id] = (d[story.id] || 0) + 1; LS.set('done', d);
     paint();
   }
   const skipPara = dir => {
+    if (useAudio) { au.currentTime = Math.max(0, Math.min(au.duration || 1e9, au.currentTime + dir * 20)); finished = false; paint(); return; }
     const p = items[Math.min(idx, items.length - 1)].para;
     let target = items.findIndex(i => i.para === p + dir);
     if (dir < 0) { const start = items.findIndex(i => i.para === p); target = (idx - start > 1) ? start : items.findIndex(i => i.para === Math.max(0, p - 1)); }
@@ -213,12 +217,13 @@ function mountPlayer(el, ctx, story) {
     el.querySelector('#st-play').onclick = () => { if (!CAN_TTS) return; playing ? pause() : play(); };
     el.querySelector('#st-back').onclick = () => skipPara(-1);
     el.querySelector('#st-fwd').onclick = () => skipPara(1);
-    el.querySelector('#st-rate').onchange = e => { rate = +e.target.value; LS.set('rate', rate); if (playing) play(idx); else paint(); };
+    el.querySelector('#st-rate').onchange = e => { rate = +e.target.value; LS.set('rate', rate); if (useAudio) { au.playbackRate = rate; paint(); } else if (playing) play(idx); else paint(); };
     el.querySelector('#st-voice').onchange = e => { voiceURI = e.target.value; LS.set('voice', voiceURI); if (playing) play(idx); };
     el.querySelector('#st-sleep').onchange = e => setSleep(+e.target.value);
     el.querySelector('#st-show').onchange = e => { showText = e.target.checked; LS.set('showText', showText); paint(); };
     el.querySelector('.st-bar').onclick = e => {
       const r = e.currentTarget.getBoundingClientRect(), f = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+      if (useAudio) { if (au.duration) { au.currentTime = f * au.duration; finished = false; paint(); } return; }
       const c = f * total; let t = cum.findIndex((n, k) => n + items[k].text.length > c); if (t < 0) t = items.length - 1;
       if (playing) play(t); else { idx = t; finished = false; paint(); }
     };
@@ -233,15 +238,20 @@ function mountPlayer(el, ctx, story) {
   function paint() {
     const q = s => el.querySelector(s); if (!q('#st-play')) return;
     const doneChars = finished ? total : (cum[Math.min(idx, items.length - 1)] || 0);
-    const f = total ? doneChars / total : 0;
-    const wTotal = wordCount(story), secTotal = wTotal / (135 * rate) * 60 + items.filter(i => i.pause > 1000).length * 1.2;
+    let f = total ? doneChars / total : 0;
+    const wTotal = wordCount(story);
+    let secTotal = wTotal / (135 * rate) * 60 + items.filter(i => i.pause > 1000).length * 1.2;
+    if (useAudio && au.duration) { secTotal = au.duration / rate; f = finished ? 1 : au.currentTime / au.duration; }
     q('#st-fill').style.width = (f * 100).toFixed(1) + '%';
     q('#st-t1').textContent = fmt(f * secTotal);
     q('#st-t2').textContent = (finished ? 'The end' : '-' + fmt((1 - f) * secTotal)) + (sleepMin && playing ? ' · 😴 ' + Math.max(1, Math.round((sleepAt - Date.now()) / 60000)) + ' min' : '');
     q('#st-play').textContent = playing ? '⏸' : '▶';
     q('#st-play').classList.toggle('on', playing);
-    q('#st-text').innerHTML = showText ? `<p>${esc(items[Math.min(idx, items.length - 1)].text)}</p>` : '<p class="muted">Text hidden. Close your eyes and listen.</p>';
-    q('#st-text').classList.toggle('off', !showText);
+    q('#st-text').innerHTML = useAudio ? '<p class="muted">🎙️ Studio voice. Close your eyes and listen.</p>' : showText ? `<p>${esc(items[Math.min(idx, items.length - 1)].text)}</p>` : '<p class="muted">Text hidden. Close your eyes and listen.</p>';
+    q('#st-text').classList.toggle('off', useAudio || !showText);
+    const vs = q('#st-voice'), sh = q('#st-show');
+    if (vs) vs.closest('label').hidden = useAudio;
+    if (sh) sh.closest('label').hidden = useAudio;
     const end = q('#st-end');
     if (finished) {
       end.innerHTML = `<section class="card st-after">
@@ -260,10 +270,31 @@ function mountPlayer(el, ctx, story) {
     pickVoices();
     speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', pickVoices);
   }
+  // Studio-quality recording (made with tools/make-voice.mjs). Used when audio/<id>.mp3 exists, else the phone's voice.
+  const audioURL = 'audio/' + story.id + '.mp3';
+  fetch(audioURL, { method: 'HEAD' }).then(r => {
+    if (!r.ok || !/audio|octet/i.test(r.headers.get('content-type') || '')) return;
+    au = new Audio(); au.preload = 'metadata'; au.src = audioURL; au.playbackRate = rate;
+    au.addEventListener('loadedmetadata', () => {
+      useAudio = true;
+      const p = LS.get('apos_' + story.id, 0); if (p > 5 && p < au.duration - 8) { au.currentTime = p; el.querySelector('.st-title p') && (el.querySelector('.st-title p').textContent = 'Welcome back. Press play to continue where you stopped.'); }
+      paint();
+    });
+    au.addEventListener('timeupdate', () => { if (!playing) return; paint(); if (Date.now() - lastSave > 4000) { lastSave = Date.now(); LS.set('apos_' + story.id, au.currentTime); } });
+    au.addEventListener('ended', () => { if (useAudio) finish(); });
+    au.addEventListener('error', () => { if (useAudio) { useAudio = false; playing = false; paint(); } });
+    if ('mediaSession' in navigator) {
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({ title: story.title, artist: 'Two Scoops', album: 'Stories for two' });
+        navigator.mediaSession.setActionHandler('play', () => play());
+        navigator.mediaSession.setActionHandler('pause', () => pause());
+      } catch (e) { /* ignore */ }
+    }
+  }).catch(() => {});
   paint();
   if (started && !gated) el.querySelector('.st-title p').textContent = 'Welcome back. Press play to continue where you stopped.';
   const onVis = () => {
-    if (document.hidden || !playing) return;
+    if (document.hidden || !playing || useAudio) return;
     lock();
     if (CAN_TTS && !speechSynthesis.speaking) play(idx); // the OS may have stopped speech while the screen was off
   };
@@ -275,6 +306,7 @@ function mountPlayer(el, ctx, story) {
     if (CAN_TTS && speechSynthesis.removeEventListener) speechSynthesis.removeEventListener('voiceschanged', pickVoices);
     clearInterval(tick); clearTimeout(sleepTimer);
     LS.set('pos_' + story.id, finished ? 0 : idx);
+    if (au) { LS.set('apos_' + story.id, finished ? 0 : au.currentTime); try { au.pause(); au.removeAttribute('src'); au.load(); } catch (e) { /* ignore */ } }
     playing = false; stopSpeech(); unlock();
   };
 }
