@@ -16,6 +16,7 @@ import { mountLevels } from './views/levels.js';
 import { mountPlan } from './views/plan.js';
 import { mountGhar } from './views/ghar.js';
 import { mountRewards } from './rewards.js';
+import { mountStories } from './views/stories.js';
 import { makeAward } from './xp.js';
 
 const S = {
@@ -104,7 +105,7 @@ document.addEventListener('visibilitychange', () => {
 
 /* ---------- shell ---------- */
 const TABS = [
-  ['home', '🏠', 'Home'], ['games', '🎮', 'Play'], ['snap', '📸', 'Scoop'], ['care', '🌸', 'Care'], ['chat', '💬', 'Chat'], ['us', '⚙️', 'Us'],
+  ['home', '🏠', 'Home'], ['games', '🎮', 'Play'], ['stories', '📖', 'Stories'], ['snap', '📸', 'Scoop'], ['care', '🌸', 'Care'], ['chat', '💬', 'Chat'], ['us', '⚙️', 'Us'],
 ];
 function renderShell() {
   $('#app').innerHTML = `
@@ -139,6 +140,7 @@ const VIEWS = {
   plus: mountPlan,
   ghar: mountGhar,
   rewards: mountRewards,
+  stories: (el, ctx, rest) => mountStories(el, ctx, rest),
   us: mountSettings,
 };
 function route() {
