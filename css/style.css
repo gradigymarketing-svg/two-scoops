@@ -453,3 +453,34 @@ input[type=date], input[type=number], input[type=text] { max-width: 100%; box-si
 .cg-tm { font-weight: 800; font-size: 13px; background: rgba(255,255,255,.7); color: #444; border-radius: 99px; padding: 3px 10px; }
 .cg-tm.warn { background: #ff3b3b; color: #fff; animation: jrpulse 1s infinite; }
 .cg-tm:empty { display: none; }
+
+/* ---- Velvet Night look (18+), whole app ---- */
+body.velvet { --cream: #1c0710; --card: #2d0b1b; --ink: #ffe9ef; --muted: #d6a3b8; --pink: #ff4d6d; --pink-d: #ff4d6d; --mint: #c77dff; --vanilla: #ffc46b; --grape: #b66bff; --cherry: #ff2d55; --line: #5a1a38; --shadow: 0 6px 20px rgba(0,0,0,.45); }
+body.velvet, body.velvet html { background: radial-gradient(circle at 50% -10%, #3a0d22, #1c0710 60%); background-attachment: fixed; color: var(--ink); }
+body.velvet header.top { background: color-mix(in srgb, #1c0710 90%, transparent); }
+body.velvet .tabs { background: #240a16; border-top-color: #5a1a38; }
+body.velvet .tabs a.active { color: #ff7a93; }
+body.velvet .logo { color: #ff7a93; }
+body.velvet .btn { box-shadow: 0 4px 0 #a3193a; color: #fff; }
+body.velvet .btn.ghost, body.velvet .seg button.on, body.velvet .qn, body.velvet .chipbtn, body.velvet .heatbtn, body.velvet .die, body.velvet .opt, body.velvet .mem,
+body.velvet .st-filter .chip, body.velvet .avatars button, body.velvet .pad button, body.velvet .bubble.them { background: #3a0d22; color: var(--ink); border-color: #6a1d3f; }
+body.velvet .btn.ghost { color: #ff7a93; border-color: #ff4d6d; }
+body.velvet .game { background: linear-gradient(135deg, #3a0d22, #2a0a18) !important; color: var(--ink); border: 1px solid #6a1d3f; }
+body.velvet .game small { color: #e2b3c6; }
+body.velvet .note { background: #4a1230; color: #ffe9ef; }
+body.velvet input, body.velvet textarea, body.velvet select { background: #240a16; color: var(--ink); border-color: #6a1d3f; }
+body.velvet .snap, body.velvet .wheel-wrap canvas, body.velvet .ghar { background: #2d0b1b; }
+body.velvet .cg-sheet > div { background: #2d0b1b; color: var(--ink); }
+body.velvet .cg-pack span, body.velvet .cg-pk { color: #444; }
+body.velvet a { color: inherit; }
+.velvet-card { display: flex; gap: 12px; align-items: center; }
+.velvet-card .txt { flex: 1; }
+.velvet-card .txt small { display: block; color: var(--muted); }
+body.velvet .play, body.velvet .play.pink, body.velvet .play.mint, body.velvet .play.vanilla, body.velvet .play.cherry, body.velvet .play.grape { background: linear-gradient(160deg, #3a0d22, #2a0a18) !important; color: var(--ink); border: 1px solid #6a1d3f; }
+body.velvet .seg { background: #3a0d22; } body.velvet .seg button { color: var(--muted); }
+body.velvet .banner.care, body.velvet .care-hero, body.velvet .gift-day, body.velvet .trophy { background: #3a0d22 !important; color: var(--ink); border-color: #6a1d3f; }
+body.velvet .gift-day.today { box-shadow: 0 0 0 2px #ff4d6d; }
+body.velvet .chip, body.velvet .chip.need { background: #4a1230; color: var(--ink); border-color: #6a1d3f; }
+body.velvet .ghar-ui button, body.velvet #app main button:not(.btn):not(.cg-pack):not(.cg-card):not(.jr-card):not(.cg-deck):not(.cg-pile):not([class*="cg-"]):not(.opt):not(.pk) { background-color: #3a0d22; color: var(--ink); }
+body.velvet .hero { background: linear-gradient(180deg, #4a1230, #2d0b1b 70%); }
+body.velvet .play { border: 0; }
