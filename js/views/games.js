@@ -1,5 +1,6 @@
 import { GAMES, questionFor, todCard } from '../decks.js';
 import { esc, genId, confetti } from '../util.js';
+import { isVelvet, setVelvet } from '../theme.js';
 
 /* ---------------- hub ---------------- */
 export function mountHub(el, ctx) {
@@ -22,7 +23,10 @@ export function mountHub(el, ctx) {
       <a class="game cards-link" href="#/jackaroo"><span class="emo">🔮</span><span class="txt"><b>Jackaroo</b><small>The marble race for two: knock your partner home! 5 graphic packs.</small></span></a>
       <a class="game spicy-link" href="#/spicy"><span class="emo">🌶️</span><span class="txt"><b>Late Night</b><small>18+ flirty-to-steamy games for two.</small></span></a>
       <a class="game wheel" href="#/wheel"><span class="emo">🎡</span><span class="txt"><b>Date Night Wheel</b><small>Spin to decide food, movies and plans.</small></span></a>
-    </div>`;
+    </div>
+    <section class="card velvet-card"><span class="emo" style="font-size:30px">🔥</span><div class="txt"><b>Velvet Night look</b><small>18+ · a dark, flirty wine-and-gold style for the whole app and every game, including the card and marble packs.</small></div>
+      <button class="btn small ${isVelvet() ? 'ghost' : ''}" id="velvet-tg">${isVelvet() ? 'Turn off' : 'Turn on'}</button></section>`;
+    el.querySelector('#velvet-tg').onclick = () => { setVelvet(!isVelvet()); render(); };
   }
   offs.push(b.on(`${base}/play`, p => { play = p; render(); }));
   offs.push(b.on(`${base}/stats`, s => { stats = s; render(); }));
