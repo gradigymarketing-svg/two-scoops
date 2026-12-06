@@ -486,3 +486,8 @@ body.velvet .hero { background: linear-gradient(180deg, #4a1230, #2d0b1b 70%); }
 body.velvet .play { border: 0; }
 .pose-art { max-width: 320px; margin: 0 auto 10px; }
 .pose-svg { display: block; width: 100%; height: auto; border-radius: 14px; box-shadow: 0 6px 18px rgba(0,0,0,.3); }
+
+/* Settings > Room: stack actions with space so button shadows never overlap text */
+.room-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; margin-top: 12px; }
+.room-actions p { margin: 0; }
+.room-actions .btn { max-width: 100%; }
