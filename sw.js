@@ -1,5 +1,5 @@
 // Network-first service worker: always tries fresh files, falls back to cache when offline.
-const CACHE = 'two-scoops-v18';
+const CACHE = 'two-scoops-v19';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => {
