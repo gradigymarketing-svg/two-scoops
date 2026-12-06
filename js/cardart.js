@@ -10,6 +10,8 @@ export const PACKS = {
     c: { R: '#ff3d7f', Y: '#ffe14d', G: '#2ef2b0', B: '#4da3ff' }, wild: '#0e0a1f', border: null, oval: '#1d1540', text: null, font: 'system-ui, sans-serif', neon: true },
   sakura: { name: 'Sakura Pastel', emoji: '🌸', table: '#fff0f6', table2: '#ffe0ec', ui: '#f48fb1',
     c: { R: '#f6a5bd', Y: '#fbe29a', G: '#a9dfc2', B: '#a9c6f3' }, wild: '#8c7ba6', border: '#ffffff', oval: '#fffafc', text: null, font: 'Georgia, serif', petals: true },
+  velvet: { name: 'Velvet Night 18+', emoji: '🔥', table: '#1c0710', table2: '#3a0d22', ui: '#ff4d6d', adult: true,
+    c: { R: '#ff2d55', Y: '#ffc46b', G: '#b66bff', B: '#ff9ec4' }, wild: '#12040a', border: null, oval: '#2a0a18', text: null, font: 'Georgia, serif', neon: true, velvet: true },
   arcade: { name: 'Retro Arcade', emoji: '🕹️', table: '#2b2d42', table2: '#3a3d5c', ui: '#ffbe0b',
     c: { R: '#e63946', Y: '#ffbe0b', G: '#06d6a0', B: '#3a86ff' }, wild: '#111122', border: '#111122', oval: '#fff8dc', text: '#111122', font: '"Courier New", monospace', chunky: true },
 };
@@ -88,7 +90,12 @@ export function backSVG(packId = 'classic', extra = '') {
   const p = PACKS[packId] || PACKS.classic;
   const id = 'b' + (uid++);
   let inner;
-  if (p.neon) inner = `<defs><filter id="${id}"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  if (p.velvet) inner = `<defs><filter id="${id}"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <rect x="3" y="3" width="114" height="174" rx="14" fill="#12040a" stroke="${p.ui}" stroke-width="3" filter="url(#${id})"/>
+    <g filter="url(#${id})" fill="none" stroke-width="2.4"><ellipse cx="60" cy="90" rx="38" ry="60" transform="rotate(25 60 90)" stroke="${p.c.Y}"/>
+    <path d="M60 112 C34 92 38 66 52 66 C58 66 60 71 60 74 C60 71 62 66 68 66 C82 66 86 92 60 112 Z" stroke="${p.c.R}" fill="${p.c.R}" fill-opacity=".25"/>
+    <path d="M60 40 C52 50 66 54 58 64 M72 46 C68 52 76 54 72 60" stroke="${p.c.G}"/></g>`;
+  else if (p.neon) inner = `<defs><filter id="${id}"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
     <rect x="3" y="3" width="114" height="174" rx="14" fill="#0e0a1f" stroke="${p.ui}" stroke-width="3" filter="url(#${id})"/>
     <g filter="url(#${id})" fill="none" stroke="${p.c.G}" stroke-width="2.4"><ellipse cx="60" cy="90" rx="38" ry="60" transform="rotate(25 60 90)" stroke="${p.c.R}"/><circle cx="60" cy="78" r="17"/><path d="M45 92 L75 92 L60 124 Z" stroke="${p.c.Y}"/></g>`;
   else if (p.chunky) inner = `<rect x="3" y="3" width="114" height="174" rx="8" fill="#3a86ff" stroke="#111122" stroke-width="5"/>

@@ -9,6 +9,8 @@ export const PACKS = {
     free: '#43338a', chip: ['#ff3d7f', '#2ef2b0'], ring: '#0e0a1f', card: '#1d1540', edge: '#b388ff', skin: '#e8c4a8', robe: ['#ff3d7f', '#2ef2b0'], font: 'system-ui, sans-serif', neon: true },
   sakura: { name: 'Sakura Garden', emoji: '🌸', table: '#fff0f6', table2: '#ffe0ec', ui: '#f48fb1', ink: '#6b4a5a', cellA: '#fffafc', cellB: '#fdeef4', line: '#f6cfe0', red: '#d9577f', black: '#6c5a86',
     free: '#fbe29a', chip: ['#f48fb1', '#8fb3ef'], ring: '#ffffff', card: '#fffafc', edge: '#f6cfe0', skin: '#ffe0c8', robe: ['#f48fb1', '#8fb3ef'], font: 'Georgia, serif', petals: true },
+  velvet: { name: 'Velvet Night 18+', emoji: '🔥', table: '#1c0710', table2: '#3a0d22', ui: '#ff4d6d', adult: true, ink: '#ffe9ef', cellA: '#2a0a18', cellB: '#36102a', line: '#6a1d3f', red: '#ff6b8e', black: '#e8c4ff',
+    free: '#6a1d3f', chip: ['#ff2d55', '#ffc46b'], ring: '#12040a', card: '#2a0a18', edge: '#ff4d6d', skin: '#f0c7a8', robe: ['#ff2d55', '#b66bff'], font: 'Georgia, serif', neon: true, hearts: true },
   arcade: { name: 'Pixel Arcade', emoji: '🕹️', table: '#2b2d42', table2: '#3a3d5c', ui: '#ffbe0b', ink: '#f4f1ff', cellA: '#fff8dc', cellB: '#ffeeb0', line: '#111122', red: '#e63946', black: '#111122',
     free: '#06d6a0', chip: ['#e63946', '#3a86ff'], ring: '#111122', card: '#fff8dc', edge: '#111122', skin: '#ffd1a0', robe: ['#e63946', '#3a86ff'], font: '"Courier New", monospace', chunky: true },
 };
@@ -45,7 +47,7 @@ export function boardSVG(g, packId = 'candy', o = {}) {
       const s = suitOf(card), rk = rankOf(card);
       face = `<text x="${x + 20}" y="${y + 18}" font-size="${rk.length > 1 ? 14 : 16}" font-weight="800" text-anchor="middle" fill="${inkOf(p, s)}" font-family="${p.font}">${rk}</text>
         <text x="${x + 20}" y="${y + 34}" font-size="17" text-anchor="middle" fill="${inkOf(p, s)}">${GLYPH[s]}</text>`;
-    } else face = cone(x + 20, y + 13, 0.95, p.chip[0]);
+    } else face = p.hearts ? `<path d="M${x + 20} ${y + 32} C${x + 4} ${y + 20} ${x + 7} ${y + 6} ${x + 15} ${y + 6} C${x + 19} ${y + 6} ${x + 20} ${y + 10} ${x + 20} ${y + 12} C${x + 20} ${y + 10} ${x + 21} ${y + 6} ${x + 25} ${y + 6} C${x + 33} ${y + 6} ${x + 36} ${y + 20} ${x + 20} ${y + 32} Z" fill="${p.chip[0]}" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/>` : cone(x + 20, y + 13, 0.95, p.chip[0]);
     const free = !card ? `<rect x="${x + 1.5}" y="${y + 1.5}" width="37" height="37" rx="7" fill="${p.free}" opacity=".55"/>` : '';
     const mine = ch === '0' || ch === '1';
     cells += `<g class="jr-c${hi.has(i) ? ' hi' : ''}${o.rm && hi.has(i) ? ' rm' : ''}" data-i="${i}">
