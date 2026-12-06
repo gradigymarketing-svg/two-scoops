@@ -181,6 +181,7 @@ function mountPlayer(el, ctx, story) {
     playing = false; finished = true; unlock(); clearTimeout(sleepTimer); ambStop();
     LS.set('pos_' + story.id, 0); LS.set('apos_' + set + story.id, 0);
     const d = LS.get('done', {}); d[story.id] = (d[story.id] || 0) + 1; LS.set('done', d);
+    ctx.award('story');
     paint();
   }
   const skipPara = dir => {

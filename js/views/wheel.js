@@ -66,7 +66,7 @@ export function mountWheel(el, ctx) {
       angle = from + (to - from) * e;
       draw();
       if (k < 1) raf = requestAnimationFrame(step);
-      else { spinning = false; result = opts[win]; showResult(); }
+      else { spinning = false; result = opts[win]; showResult(); ctx.award('wheel'); }
     };
     raf = requestAnimationFrame(step);
   }

@@ -28,10 +28,18 @@ export function mountJackrow(el, ctx) {
     if (mode === 'local') { const n = fn(g); if (!n) return; g = n; render(); botLoop(); afterMove(); }
     else await b.transaction(path, cur => (cur ? (fn(cur) || cur) : cur));
   }
+  // XP for finishing a game: you both earn it (more with your partner than against Vanilla, +4 for the win). Once per game.
+  function settle(game, how) {
+    if (!game || !game.winner || !game.id || LS.get('xpid', '') === game.id) return;
+    if (!String(game.players || '').split(' ').includes(me)) return;
+    LS.set('xpid', game.id);
+    ctx.award('cards', { xp: (how === 'sync' ? 10 : 6) + (game.winner === me ? 4 : 0) });
+  }
   function afterMove() {
+    if (g && g.winner) settle(g, mode);
     if (g && g.winner && celebrated !== g.id) {
       celebrated = g.id;
-      if (g.winner === me) { confetti(['🍦', '🍓', '🍋', '🍃', '🫐', '✨']); ctx.award('game'); }
+      if (g.winner === me) { confetti(['🍦', '🍓', '🍋', '🍃', '🫐', '✨']); }
       if (mode === 'local') { const w = LS.get('wins', { me: 0, bot: 0 }); w[g.winner === me ? 'me' : 'bot']++; LS.set('wins', w); }
       else if (g.winner === me) b.transaction(`${scorePath}/${me}`, n => (n || 0) + 1);
     }
@@ -155,7 +163,7 @@ export function mountJackrow(el, ctx) {
     if (!mode || !g) lobby(); else table();
   }
 
-  offs.push(b.on(path, v => { remote = v; if (mode === 'sync') { g = v; render(); } else if (!mode) lobby(); }));
+  offs.push(b.on(path, v => { remote = v; if (v && v.winner && mode !== 'local') settle(v, 'sync'); if (mode === 'sync') { g = v; render(); } else if (!mode) lobby(); }));
   offs.push(b.on(scorePath, v => { score = v || {}; if (!mode) lobby(); }));
   lobby();
   return () => { clearTimeout(botTimer); offs.forEach(f => f()); };
