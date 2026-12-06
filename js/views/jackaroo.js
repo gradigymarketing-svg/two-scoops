@@ -1,7 +1,7 @@
 // Jackaroo screen: lobby, board, graphic packs. Two players (you and your partner, or you and the computer "Vanilla").
 // Rules and engine: ../jackaroo.js. Art: ../jkart.js. Synced games are turn by turn and work even if your partner answers later.
 import { esc, confetti } from '../util.js';
-import { split, handOf, idxOf, marblesOf, homeCount, baseCount, legalMoves, playable, stuck, newGame, playMove, discardCard, botStep, cardName, N } from '../jackaroo.js';
+import { timeLeft, endByTime, LIMIT_MS, split, handOf, idxOf, marblesOf, homeCount, baseCount, legalMoves, playable, stuck, newGame, playMove, discardCard, botStep, cardName, N } from '../jackaroo.js';
 import { PACKS, PACK_IDS, boardSVG, jkCardSVG, chipDot } from '../jkart.js';
 
 const LS = {
@@ -34,7 +34,7 @@ export function mountJackaroo(el, ctx) {
     if (g && g.winner && celebrated !== g.id) {
       celebrated = g.id;
       if (g.winner === me) { confetti(['🔮', '🍓', '🍋', '🍃', '🫐', '✨']); ctx.award('game'); }
-      if (mode === 'local') { const w = LS.get('wins', { me: 0, bot: 0 }); w[g.winner === me ? 'me' : 'bot']++; LS.set('wins', w); }
+      if (mode === 'local') { if (g.winner !== 'tie') { const w = LS.get('wins', { me: 0, bot: 0 }); w[g.winner === me ? 'me' : 'bot']++; LS.set('wins', w); } }
       else if (g.winner === me) b.transaction(`${scorePath}/${me}`, n => (n || 0) + 1);
     }
   }
@@ -81,7 +81,7 @@ export function mountJackaroo(el, ctx) {
         <li><b>7</b> moves 7 and knocks out every opponent marble it passes. <b>Jack</b> swaps one of your marbles with one of theirs.</li>
         <li>Land on your partner's marble and it goes back to their base. A marble sitting on its own start hole is safe: it can't be passed or landed on.</li>
         <li>You can't land on your own marble. Go once around, then turn into your home lane (the ${N} numbered holes). Marbles in the lane can't pass each other.</li>
-        <li>No card can move? Tap any card to discard it. First to fill the home lane wins.</li></ol></details>`;
+        <li><b>Games last 10 minutes.</b> When the clock runs out, whoever has the most marbles home wins (then whoever has come furthest).</li><li>No card can move? Tap any card to discard it. First to fill the home lane wins.</li></ol></details>`;
     el.querySelector('#jk-bot').onclick = startLocal;
     const nw = el.querySelector('#jk-new'); if (nw) nw.onclick = () => startSync(true);
     const rs = el.querySelector('#jk-resume'); if (rs) rs.onclick = () => startSync(false);
@@ -120,7 +120,7 @@ export function mountJackaroo(el, ctx) {
     const top = split(g.disc).slice(-1)[0];
     el.innerHTML = `
       <div class="cg-table jr-table" style="--tb:${p.table};--tb2:${p.table2};--ui:${p.ui};color:${p.ink}">
-        <div class="cg-top"><a href="#/jackaroo" class="back" id="jk-leave">‹ Leave</a><span class="cg-pk">${p.emoji} ${p.name}</span></div>
+        <div class="cg-top"><a href="#/jackaroo" class="back" id="jk-leave">‹ Leave</a><span class="cg-tm" id="jk-tm"></span><span class="cg-pk">${p.emoji} ${p.name}</span></div>
         <div class="jr-bar"><div class="jr-pl ${!myTurn && !g.winner ? 'turn' : ''}">${chipDot(oi, pack)}<b>${esc(pname())}</b><span>home ${homeCount(g, oi)}/${N} · base ${baseCount(g, oi)}</span><em>🂠 ${handOf(g, opp).length}</em></div>
           <div class="jr-pl ${myTurn ? 'turn' : ''}">${chipDot(myIdx, pack)}<b>You</b><span>home ${homeCount(g, myIdx)}/${N} · base ${baseCount(g, myIdx)}</span></div></div>
         <div class="jr-boardwrap">${boardSVG(g, pack, { me: myIdx, hi, tgt, last: lastKey })}</div>
@@ -128,7 +128,7 @@ export function mountJackaroo(el, ctx) {
           <div class="cg-status ${myTurn ? 'me' : ''}">${status}</div></div></div>
         ${choose ? `<div class="jk-choose">${choose.map((m, i) => `<button class="btn small" data-ch="${i}">${esc(label(m))}</button>`).join('')}<button class="btn ghost small" id="jk-cx">Cancel</button></div>` : ''}
         <div class="cg-mine ${myTurn ? 'turn' : ''}"><div class="jr-hand">${hand.map(c => `<button class="jr-card ${c === sel ? 'sel' : ''} ${st ? 'ok' : can.includes(c) ? 'ok' : myTurn ? 'no' : ''}" data-c="${c}" aria-label="${esc(cardName(c))}">${jkCardSVG(c, pack)}</button>`).join('')}</div></div>
-        ${g.winner ? `<div class="cg-sheet win"><div><div class="cg-trophy">${g.winner === me ? '🏆' : '🍨'}</div><h3>${g.winner === me ? 'You win!' : `${esc(pname())} wins!`}</h3><p class="muted">All ${N} marbles home. Nicely played.</p>
+        ${g.winner ? `<div class="cg-sheet win"><div><div class="cg-trophy">${g.winner === 'tie' ? '🤝' : g.winner === me ? '🏆' : '🍨'}</div><h3>${g.winner === 'tie' ? 'It\'s a tie!' : g.winner === me ? 'You win!' : `${esc(pname())} wins!`}</h3><p class="muted">${g.timeout ? "Time's up! Most marbles home wins (then furthest round the track)." : `All ${N} marbles home. Nicely played.`}</p>
           <button class="btn big" id="jk-again">Play again</button><button class="btn ghost" id="jk-back">Back to lobby</button></div></div>` : ''}
       </div>`;
     el.querySelectorAll('.jr-card').forEach(x => x.onclick = () => {
@@ -156,6 +156,7 @@ export function mountJackaroo(el, ctx) {
     const ag = el.querySelector('#jk-again'); if (ag) ag.onclick = () => { mode === 'local' ? startLocal() : startSync(true); };
     const bk = el.querySelector('#jk-back'); if (bk) bk.onclick = () => { mode = null; g = null; render(); };
     const lv = el.querySelector('#jk-leave'); if (lv) lv.onclick = e => { e.preventDefault(); clearTimeout(botTimer); mode = null; g = null; render(); };
+    tick();
     afterMove();
   }
   function render() {
@@ -163,8 +164,17 @@ export function mountJackaroo(el, ctx) {
     if (!mode || !g) lobby(); else table();
   }
 
+  let ended = '';
+  const tick = () => {
+    const tm = el.querySelector('#jk-tm'); if (!tm) return;
+    if (!g || g.winner || !g.t0) { tm.textContent = ''; return; }
+    const left = timeLeft(g), sec = Math.ceil(left / 1000);
+    tm.textContent = `⏱ ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`; tm.classList.toggle('warn', left < 60000);
+    if (left === 0 && ended !== g.id) { ended = g.id; apply(s => endByTime(s)); }
+  };
+  const clock = setInterval(tick, 1000);
   offs.push(b.on(path, v => { remote = v; if (mode === 'sync') { g = v; render(); } else if (!mode) lobby(); }));
   offs.push(b.on(scorePath, v => { score = v || {}; if (!mode) lobby(); }));
   lobby();
-  return () => { clearTimeout(botTimer); offs.forEach(f => f()); };
+  return () => { clearInterval(clock); clearTimeout(botTimer); offs.forEach(f => f()); };
 }

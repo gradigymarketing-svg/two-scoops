@@ -1,7 +1,7 @@
 // Scoop Cards screen: lobby, table, graphic packs. Plays against your partner (synced, turn by turn, works
 // even if they answer later) or against the computer ("Vanilla"). Game rules and engine live in ../cardgame.js.
 import { esc, confetti } from '../util.js';
-import { COLORS, NAMES, split, handOf, topOf, legalCards, playCard, drawCard, passTurn, newGame, botStep, cardName, isWild, colorOf, valOf } from '../cardgame.js';
+import { timeLeft, endByTime, LIMIT_MS, COLORS, NAMES, split, handOf, topOf, legalCards, playCard, drawCard, passTurn, newGame, botStep, cardName, isWild, colorOf, valOf } from '../cardgame.js';
 import { PACKS, PACK_IDS, cardSVG, backSVG } from '../cardart.js';
 
 const LS = {
@@ -41,7 +41,7 @@ export function mountCards(el, ctx) {
     if (g && g.winner && celebrated !== g.id) {
       celebrated = g.id;
       if (g.winner === me) { confetti(['🍦', '🍓', '🍋', '🍃', '🫐', '✨']); ctx.award('game'); }
-      if (mode === 'local') { const w = LS.get('wins', { me: 0, bot: 0 }); w[g.winner === me ? 'me' : 'bot']++; LS.set('wins', w); }
+      if (mode === 'local') { if (g.winner !== 'tie') { const w = LS.get('wins', { me: 0, bot: 0 }); w[g.winner === me ? 'me' : 'bot']++; LS.set('wins', w); } }
       else if (g.winner === me) b.transaction(`${scorePath}/${me}`, n => (n || 0) + 1);
     }
   }
@@ -89,7 +89,7 @@ export function mountCards(el, ctx) {
         <li><b>Skip</b> and <b>Flip</b>: your partner misses a turn. <b>+2</b>: they pick up 2 and miss a turn.</li>
         <li><b>Rainbow</b> goes on anything and you choose the flavour. <b>Rainbow +4</b>: they pick up 4, miss a turn, and you choose the flavour.</li>
         <li>Nothing to play? Draw one card. If you can play it, you may; otherwise tap Pass.</li>
-        <li>Empty your hand to win. Your points are the cards left in their hand: numbers as shown, powers 20, Rainbows 50.</li></ol></details>`;
+        <li><b>Games last 7 minutes.</b> When the clock runs out, whoever holds the fewest cards wins.</li><li>Empty your hand to win. Your points are the cards left in their hand: numbers as shown, powers 20, Rainbows 50.</li></ol></details>`;
     el.querySelector('#cg-bot').onclick = startLocal;
     const nw = el.querySelector('#cg-new'); if (nw) nw.onclick = () => startSync(true);
     const rs = el.querySelector('#cg-resume'); if (rs) rs.onclick = () => startSync(false);
@@ -120,7 +120,7 @@ export function mountCards(el, ctx) {
     const fresh = g.ver !== lastVer; lastVer = g.ver;
     el.innerHTML = `
       <div class="cg-table" style="--tb:${p.table};--tb2:${p.table2};--ui:${p.ui};color:${p.neon || p.chunky ? '#f1ecff' : '#444'}">
-        <div class="cg-top"><a href="#/cards" class="back" id="cg-leave">‹ Leave</a><span class="cg-pk">${p.emoji} ${p.name}</span></div>
+        <div class="cg-top"><a href="#/cards" class="back" id="cg-leave">‹ Leave</a><span class="cg-tm" id="cg-tm"></span><span class="cg-pk">${p.emoji} ${p.name}</span></div>
         <div class="cg-opp"><div class="cg-who ${!myTurn && !g.winner ? 'turn' : ''}">${esc(pname())}</div>${fan(theirN)}</div>
         <div class="cg-mid">
           <button class="cg-deck ${myTurn && !g.drew && !legal.length ? 'glow' : ''}" id="cg-draw" aria-label="Draw a card" ${myTurn && !g.drew ? '' : 'disabled'}>${backSVG(pack)}<small>Draw</small></button>
@@ -131,7 +131,7 @@ export function mountCards(el, ctx) {
         <div class="cg-mine ${myTurn ? 'turn' : ''}">${mine.length === 1 && !g.winner ? '<div class="cg-last">🍦 Last scoop!</div>' : ''}
           <div class="cg-hand">${mine.map(c => `<button class="cg-card ${legal.includes(c) ? 'ok' : myTurn ? 'no' : ''}" data-c="${c}" aria-label="${esc(cardName(c))}">${cardSVG(c, pack)}</button>`).join('')}</div></div>
         ${picking ? `<div class="cg-sheet"><div><b>Pick a flavour</b><div class="cg-cols">${COLORS.map(k => `<button data-col="${k}" style="background:${p.c[k]}">${NAMES[k]}</button>`).join('')}</div><button class="btn ghost small" id="cg-cancel">Cancel</button></div></div>` : ''}
-        ${g.winner ? `<div class="cg-sheet win"><div><div class="cg-trophy">${g.winner === me ? '🏆' : '🍨'}</div><h3>${g.winner === me ? 'You win!' : `${esc(pname())} wins!`}</h3><p class="muted">${g.pts} points from the cards left in the other hand.</p>
+        ${g.winner ? `<div class="cg-sheet win"><div><div class="cg-trophy">${g.winner === 'tie' ? '🤝' : g.winner === me ? '🏆' : '🍨'}</div><h3>${g.winner === 'tie' ? 'It\'s a tie!' : g.winner === me ? 'You win!' : `${esc(pname())} wins!`}</h3><p class="muted">${g.timeout ? "Time's up! Fewest cards in hand wins." : `${g.pts} points from the cards left in the other hand.`}</p>
           <button class="btn big" id="cg-again">Play again</button><button class="btn ghost" id="cg-back">Back to lobby</button></div></div>` : ''}
       </div>`;
     el.querySelectorAll('.cg-card').forEach(x => x.onclick = () => {
@@ -148,6 +148,7 @@ export function mountCards(el, ctx) {
     const ag = el.querySelector('#cg-again'); if (ag) ag.onclick = () => { mode === 'local' ? startLocal() : startSync(true); };
     const bk = el.querySelector('#cg-back'); if (bk) bk.onclick = () => { mode = null; g = null; render(); };
     const lv = el.querySelector('#cg-leave'); if (lv) lv.onclick = e => { e.preventDefault(); clearTimeout(botTimer); mode = null; g = null; render(); };
+    tick();
     afterMove();
   }
   function render() {
@@ -155,8 +156,17 @@ export function mountCards(el, ctx) {
     if (!mode || !g) lobby(); else table();
   }
 
+  let ended = '';
+  const tick = () => {
+    const tm = el.querySelector('#cg-tm'); if (!tm) return;
+    if (!g || g.winner || !g.t0) { tm.textContent = ''; return; }
+    const left = timeLeft(g), sec = Math.ceil(left / 1000);
+    tm.textContent = `⏱ ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`; tm.classList.toggle('warn', left < 60000);
+    if (left === 0 && ended !== g.id) { ended = g.id; apply(s => endByTime(s)); }
+  };
+  const clock = setInterval(tick, 1000);
   offs.push(b.on(path, v => { remote = v; if (mode === 'sync') { g = v; render(); } else if (!mode) lobby(); }));
   offs.push(b.on(scorePath, v => { score = v || {}; if (!mode) lobby(); }));
   lobby();
-  return () => { clearTimeout(botTimer); offs.forEach(f => f()); };
+  return () => { clearInterval(clock); clearTimeout(botTimer); offs.forEach(f => f()); };
 }
