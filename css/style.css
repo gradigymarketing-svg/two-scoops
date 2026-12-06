@@ -440,3 +440,13 @@ input[type=date], input[type=number], input[type=text] { max-width: 100%; box-si
 .jr-deadtag { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); background: #444; color: #fff; font-size: 9px; font-style: normal; font-weight: 800; border-radius: 99px; padding: 1px 6px; }
 .jr-table .cg-mine { text-align: center; }
 .jr-table .cg-mine .btn { margin-top: 6px; }
+
+/* ---- Jackaroo ---- */
+.jk-board { display: block; width: 100%; height: auto; border-radius: 16px; filter: drop-shadow(0 4px 10px rgba(0,0,0,.25)); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.jk-m { cursor: default; } .jk-m.pick { cursor: pointer; }
+.jk-m.glow { filter: drop-shadow(0 0 4px var(--gc)); }
+.jk-ring { pointer-events: none; animation: jrpulse 1s ease-in-out infinite; }
+.jk-info { display: flex; gap: 10px; align-items: center; justify-content: center; }
+.jk-top { width: 42px; flex: 0 0 auto; } .jk-top .jr-svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 2px 3px rgba(0,0,0,.3)); }
+.jk-info > div:last-child { text-align: center; }
+.jk-choose { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
