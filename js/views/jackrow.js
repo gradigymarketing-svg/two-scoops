@@ -68,7 +68,7 @@ export function mountJackrow(el, ctx) {
         ${resume && hasPartner() ? `<button class="btn ghost" id="jr-resume">▶ Continue your game with ${esc(pname())}</button>` : ''}
       </div>
       <div class="card"><b>Graphic pack</b><div class="cg-packs">${PACK_IDS.map(id => `<button class="cg-pack ${id === pack ? 'on' : ''}" data-pack="${id}" style="--pt:${PACKS[id].table}">
-        <div class="cg-prev">${jrCardSVG('7H', id, 'p')}${jrCardSVG('JD', id, 'p')}${jrCardSVG('JS', id, 'p')}</div><span>${PACKS[id].emoji} ${PACKS[id].name}</span></button>`).join('')}</div></div>
+        <div class="cg-prev">${jrCardSVG('7H', id, 'p')}${jrCardSVG('JD', id, 'p')}${jrCardSVG('JS', id, 'p')}</div><span>${PACKS[id].emoji} ${PACKS[id].name}${PACKS[id].adult ? ' 🔞' : ''}</span></button>`).join('')}</div></div>
       <div class="card"><b>Score</b>
         <p class="muted">Vs Vanilla: you <b>${w.me}</b> · Vanilla <b>${w.bot}</b>${hasPartner() ? `<br>With ${esc(pname())}: you <b>${score[me] || 0}</b> · ${esc(pname())} <b>${score[pu()] || 0}</b>` : ''}</p></div>
       <details class="card"><summary>How to play</summary>
@@ -82,7 +82,9 @@ export function mountJackrow(el, ctx) {
     el.querySelector('#jr-bot').onclick = startLocal;
     const nw = el.querySelector('#jr-new'); if (nw) nw.onclick = () => startSync(true);
     const rs = el.querySelector('#jr-resume'); if (rs) rs.onclick = () => startSync(false);
-    el.querySelectorAll('[data-pack]').forEach(x => x.onclick = () => { pack = x.dataset.pack; LS.set('pack', pack); lobby(); });
+    el.querySelectorAll('[data-pack]').forEach(x => x.onclick = () => {
+      if (PACKS[x.dataset.pack].adult && !LS.get('adult', false)) { if (!confirm('Velvet Night is a flirty, adults-only look (18+). It is for the two of you in private. Continue?')) return; LS.set('adult', true); }
+      pack = x.dataset.pack; LS.set('pack', pack); lobby(); });
   }
 
   /* ---------- table ---------- */
