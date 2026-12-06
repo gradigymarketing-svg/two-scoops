@@ -19,6 +19,7 @@ export function mountHub(el, ctx) {
         </a>`).join('')}
       <a class="game cards-link" href="#/cards"><span class="emo">🍦</span><span class="txt"><b>Scoop Cards</b><small>A colour-matching card game with 4 graphic packs. Play your partner or Vanilla.</small></span></a>
       <a class="game cards-link" href="#/jackrow"><span class="emo">🃏</span><span class="txt"><b>Jackrow</b><small>Make two rows of five. Wild and chip-stealing jacks, 4 graphic packs.</small></span></a>
+      <a class="game cards-link" href="#/jackaroo"><span class="emo">🔮</span><span class="txt"><b>Jackaroo</b><small>The marble race for two: knock your partner home! 5 graphic packs.</small></span></a>
       <a class="game spicy-link" href="#/spicy"><span class="emo">🌶️</span><span class="txt"><b>Late Night</b><small>18+ flirty-to-steamy games for two.</small></span></a>
       <a class="game wheel" href="#/wheel"><span class="emo">🎡</span><span class="txt"><b>Date Night Wheel</b><small>Spin to decide food, movies and plans.</small></span></a>
     </div>`;
