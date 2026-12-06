@@ -17,6 +17,7 @@ export function mountHub(el, ctx) {
           <span class="txt"><b>${esc(g.title)}</b><small>${esc(g.blurb)}</small></span>
           ${play && play.game === id ? '<span class="live">LIVE</span>' : ''}
         </a>`).join('')}
+      <a class="game cards-link" href="#/cards"><span class="emo">🍦</span><span class="txt"><b>Scoop Cards</b><small>A colour-matching card game with 4 graphic packs. Play your partner or Vanilla.</small></span></a>
       <a class="game spicy-link" href="#/spicy"><span class="emo">🌶️</span><span class="txt"><b>Late Night</b><small>18+ flirty-to-steamy games for two.</small></span></a>
       <a class="game wheel" href="#/wheel"><span class="emo">🎡</span><span class="txt"><b>Date Night Wheel</b><small>Spin to decide food, movies and plans.</small></span></a>
     </div>`;
