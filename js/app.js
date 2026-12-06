@@ -20,6 +20,7 @@ import { mountStories } from './views/stories.js';
 import { mountCards } from './views/cards.js';
 import { mountJackrow } from './views/jackrow.js';
 import { mountJackaroo } from './views/jackaroo.js';
+import { applyTheme } from './theme.js';
 import { makeAward } from './xp.js';
 
 const S = {
@@ -29,6 +30,7 @@ const S = {
   members: {}, meta: {}, order: [], partner: null, presence: {},
 };
 const stateListeners = new Set();
+applyTheme();
 let award = () => {};
 let cleanup = null;
 let roomOffs = [];
