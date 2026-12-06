@@ -75,10 +75,12 @@ export function mountSettings(el, ctx) {
     <section class="card">
       <h3>Room</h3>
       <p>Code: <b class="codeinline">${esc(S.room)}</b></p>
+      <div class="room-actions">
       <a class="btn small" href="#/plus">✨ Two Scoops Plus</a>
       <p class="muted tiny">Mode: ${b.mode === 'firebase' ? 'Live (Firebase)' : 'Demo (this browser only)'}</p>
       <button class="btn ghost small danger" id="leave">Leave room</button>
       ${b.mode === 'demo' ? '<button class="btn ghost small" id="reset">Reset demo data</button>' : ''}
+      </div>
     </section>
     <p class="muted center tiny">Made with 🍦 for two</p>`;
 
