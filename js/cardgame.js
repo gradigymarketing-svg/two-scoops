@@ -6,6 +6,7 @@ export const COLORS = ['R', 'Y', 'G', 'B'];
 export const NAMES = { R: 'Strawberry', Y: 'Lemon', G: 'Mint', B: 'Blueberry', W: 'Rainbow' };
 export const VALUE_NAMES = { S: 'Skip', F: 'Flip', D: '+2', 4: '+4' };
 
+export const LIMIT_MS = 7 * 60 * 1000; // a game lasts at most 7 minutes
 export const split = s => (s ? s.split(' ').filter(Boolean) : []);
 export const join = a => a.join(' ');
 export const colorOf = c => c[0];
@@ -44,7 +45,7 @@ export function newGame(uids, { rnd = Math.random, starter } = {}) {
   let i = deck.findIndex(c => !isWild(c) && /^\d$/.test(valOf(c)));
   const first = deck.splice(i, 1)[0];
   const h = {}; for (const u of uids) h[u] = join(hands[u]);
-  return { id: Math.random().toString(36).slice(2, 8), players: join(uids), hands: h, deck: join(deck), disc: first, color: first[0], turn: starter || uids[0], drew: '', winner: '', pts: 0, last: { by: '', t: 'start', c: first, n: 0 }, ver: 0, ts: Date.now() };
+  return { id: Math.random().toString(36).slice(2, 8), players: join(uids), hands: h, deck: join(deck), disc: first, color: first[0], turn: starter || uids[0], drew: '', winner: '', pts: 0, last: { by: '', t: 'start', c: first, n: 0 }, ver: 0, ts: Date.now(), t0: Date.now(), lim: LIMIT_MS };
 }
 
 function take(s, uid, n, rnd) { // move n cards from the deck to uid's hand, reshuffling the discard pile if needed
@@ -128,4 +129,17 @@ export function botStep(s, uid, rnd) {
   if (m.type === 'play') return playCard(s, uid, m.card, m.color, rnd);
   if (m.type === 'draw') return drawCard(s, uid, rnd);
   return passTurn(s, uid);
+}
+
+export const timeLeft = (s, now = Date.now()) => (s && s.t0 && !s.winner ? Math.max(0, s.t0 + (s.lim || LIMIT_MS) - now) : -1);
+/* time is up: fewest cards in hand wins; same count: fewer points left in hand; still level: a tie */
+export function endByTime(s0, now = Date.now()) {
+  if (s0.winner || timeLeft(s0, now) !== 0) return null;
+  const s = clone(s0), us = split(s.players);
+  const sc = u => [handOf(s, u).length, handOf(s, u).reduce((n, c) => n + points(c), 0)];
+  const [a, b] = us.map(sc);
+  const d = a[0] - b[0] || a[1] - b[1];
+  s.winner = d < 0 ? us[0] : d > 0 ? us[1] : 'tie'; s.timeout = 1; s.pts = 0;
+  s.ver = (s.ver || 0) + 1; s.ts = Date.now();
+  return s;
 }

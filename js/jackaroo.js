@@ -9,6 +9,7 @@
 // Landing on an opponent knocks it back to base. A marble on its own start hole is safe: it can't be passed or landed on.
 // You can't land on your own marble, and you can't pass your own marbles in the home lane. No legal move: discard a card.
 export const N = 3;           // marbles per player (and home-lane holes)
+export const LIMIT_MS = 10 * 60 * 1000; // a game lasts at most 10 minutes
 export const LANE_END = 63 + N;
 export const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
 export const SUITS = ['S', 'H', 'D', 'C'];
@@ -42,7 +43,7 @@ export function newGame(uids, { rnd = Math.random, starter } = {}) {
   const deck = shuffle(buildDeck(), rnd), hands = {};
   for (const u of uids) hands[u] = join(deck.splice(0, 4));
   return { id: Math.random().toString(36).slice(2, 8), players: join(uids), hands, deck: join(deck), disc: '', m0: join(Array(N).fill(-1)), m1: join(Array(N).fill(-1)),
-    turn: starter || uids[0], winner: '', last: { by: '', t: 'start' }, ver: 0, ts: Date.now() };
+    turn: starter || uids[0], winner: '', last: { by: '', t: 'start' }, ver: 0, ts: Date.now(), t0: Date.now(), lim: LIMIT_MS };
 }
 function take(s, uid, rnd) {
   let deck = split(s.deck), disc = split(s.disc);
@@ -165,4 +166,17 @@ export function botStep(s, uid, rnd) {
   if (best) return playMove(s, uid, best.card, best.m, rnd);
   const hand = handOf(s, uid);
   return discardCard(s, uid, hand[0], rnd);
+}
+
+export const timeLeft = (s, now = Date.now()) => (s && s.t0 && !s.winner ? Math.max(0, s.t0 + (s.lim || LIMIT_MS) - now) : -1);
+/* time is up: most marbles home wins; same: the one who has come furthest around; still level: a tie */
+export function endByTime(s0, now = Date.now()) {
+  if (s0.winner || timeLeft(s0, now) !== 0) return null;
+  const s = clone(s0), us = split(s.players);
+  const sc = i => [homeCount(s, i), marblesOf(s, i).reduce((n, p) => n + Math.max(p, 0), 0)];
+  const [a, b] = [sc(0), sc(1)];
+  const d = b[0] - a[0] || b[1] - a[1];
+  s.winner = d < 0 ? us[0] : d > 0 ? us[1] : 'tie'; s.timeout = 1;
+  s.ver = (s.ver || 0) + 1; s.ts = Date.now();
+  return s;
 }
