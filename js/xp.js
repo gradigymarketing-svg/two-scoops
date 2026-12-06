@@ -7,6 +7,9 @@ export const PER_LEVEL = 120;
 // base XP per action. "repeat" kinds pay every time, the others once a day.
 export const KINDS = {
   game: { xp: 8, repeat: true, label: 'Played a game' },
+  cards: { xp: 10, repeat: true, label: 'Finished a card or marble game (win: +4)' },
+  wheel: { xp: 3, repeat: true, label: 'Spun the Date Night Wheel' },
+  story: { xp: 10, repeat: true, label: 'Finished a story together' },
   spicy: { xp: 10, repeat: true, label: 'Late Night round' },
   ynm: { xp: 3, repeat: true, label: 'Yes/No/Maybe' },
   snap: { xp: 15, label: 'Daily Scoop' },
@@ -21,15 +24,15 @@ export const KINDS = {
   daily: { xp: 5, label: 'Daily gift' },
 };
 export const QUESTS = [
-  { id: 'play', icon: '🎮', title: 'Play a round', kinds: ['game', 'spicy', 'ynm'] },
-  { id: 'love', icon: '💌', title: 'Send some love', kinds: ['note', 'chat', 'poke', 'care'] },
+  { id: 'play', icon: '🎮', title: 'Play a round', kinds: ['game', 'cards', 'wheel', 'spicy', 'ynm'] },
+  { id: 'love', icon: '💌', title: 'Send some love', kinds: ['note', 'chat', 'poke', 'care', 'story'] },
   { id: 'share', icon: '📸', title: 'Share a moment', kinds: ['snap', 'mood', 'checkin', 'bucket', 'deep'] },
 ];
 export const QUEST_BONUS = 25;
 
 export const BADGES = [
   { id: 'first', icon: '🍦', name: 'First Scoop', test: s => s.total > 0, hint: 'Earn your first XP' },
-  { id: 'gamer', icon: '🎮', name: 'Game Night Regulars', test: s => s.n.game >= 10, hint: 'Play 10 game rounds' },
+  { id: 'gamer', icon: '🎮', name: 'Game Night Regulars', test: s => (s.n.game || 0) + (s.n.cards || 0) >= 10, hint: 'Play 10 game rounds' },
   { id: 'snap', icon: '📸', name: 'Daily Scoopers', test: s => s.n.snap >= 7, hint: 'Post 7 daily scoops' },
   { id: 'letters', icon: '💌', name: 'Love Letters', test: s => s.n.note >= 5, hint: 'Drop 5 notes in the jar' },
   { id: 'heat', icon: '🌶️', name: 'Heating Up', test: s => s.n.spicy >= 10, hint: '10 Late Night rounds' },
