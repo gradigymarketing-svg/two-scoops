@@ -484,3 +484,5 @@ body.velvet .chip, body.velvet .chip.need { background: #4a1230; color: var(--in
 body.velvet .ghar-ui button, body.velvet #app main button:not(.btn):not(.cg-pack):not(.cg-card):not(.jr-card):not(.cg-deck):not(.cg-pile):not([class*="cg-"]):not(.opt):not(.pk) { background-color: #3a0d22; color: var(--ink); }
 body.velvet .hero { background: linear-gradient(180deg, #4a1230, #2d0b1b 70%); }
 body.velvet .play { border: 0; }
+.pose-art { max-width: 320px; margin: 0 auto 10px; }
+.pose-svg { display: block; width: 100%; height: auto; border-radius: 14px; box-shadow: 0 6px 18px rgba(0,0,0,.3); }
