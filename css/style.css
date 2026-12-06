@@ -450,3 +450,6 @@ input[type=date], input[type=number], input[type=text] { max-width: 100%; box-si
 .jk-top { width: 42px; flex: 0 0 auto; } .jk-top .jr-svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 2px 3px rgba(0,0,0,.3)); }
 .jk-info > div:last-child { text-align: center; }
 .jk-choose { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.cg-tm { font-weight: 800; font-size: 13px; background: rgba(255,255,255,.7); color: #444; border-radius: 99px; padding: 3px 10px; }
+.cg-tm.warn { background: #ff3b3b; color: #fff; animation: jrpulse 1s infinite; }
+.cg-tm:empty { display: none; }
