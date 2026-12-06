@@ -3,6 +3,7 @@ import { plusCardHTML, bindPlusCard, plusState } from '../plus.js';
 import { streakInfo } from '../xp.js';
 import { HEAT, STOP_WORD, TRUTH, DARE, WYR, NHIE, CHALLENGES, DICE, YNM, PLAN, cardFor, pool } from '../spicy-decks.js';
 import { shuffled } from '../decks.js';
+import { POSES, poseSVG } from '../pose-art.js';
 
 const GAME_LIST = [
   ['tod', '🎭', 'Truth or Dare', 'Take turns. Pass any card.'],
@@ -11,6 +12,7 @@ const GAME_LIST = [
   ['ynm', '🔓', 'Yes / No / Maybe', 'Private picks. Only shared yeses show.'],
   ['dice', '🎲', 'Love Dice', 'Roll an action, a place and a time.'],
   ['chal', '⏱️', 'Heat Challenges', 'Timed sweet challenges for two.'],
+  ['pose', '🤍', 'Closeness Cards', 'Illustrated cards for slow, close moments.'],
   ['plan', '🕯️', 'Tonight\'s Plan', 'Builds a date night in one tap.'],
 ];
 const TITLE = Object.fromEntries(GAME_LIST.map(g => [g[0], g[2]]));
@@ -105,6 +107,7 @@ export function mountSpicy(el, ctx, rest) {
     if (gameId === 'wyr' || gameId === 'nhie') return renderAnswerGame(L, eff);
     if (gameId === 'dice') return renderDice(L, eff);
     if (gameId === 'chal') return renderChal(L, eff);
+    if (gameId === 'pose') return renderPose(L, eff);
   }
   function bindShell() {
     el.querySelector('#sorbet')?.addEventListener('click', async () => {
@@ -190,6 +193,15 @@ export function mountSpicy(el, ctx, rest) {
       await b.update(`${base}/late`, { roll: [pick(pool(DICE.action, eff)), pick(pool(DICE.where, eff)), pick(DICE.time)], by: me, ts: Date.now() });
       ctx.award('spicy');
     });
+  }
+
+  function renderPose(L, eff) {
+    const [id, title, desc] = cardFor(pool(POSES, eff), L.seed, L.idx);
+    const inner = `<section class="card center pose-card"><div class="pose-art">${poseSVG(id)}</div><h3>${esc(title)}</h3><p>${esc(desc)}</p>
+      <div class="row center-row"><button class="btn" id="next">Next card ›</button><button class="btn ghost" id="next2">Pass ✋</button></div>
+      <p class="muted tiny">The pictures are deliberately abstract, just a feeling of the pose. Go at your own pace, pass any card, stop any time.</p></section>`;
+    el.innerHTML = shell(inner); bindShell();
+    el.querySelectorAll('#next,#next2').forEach(x => x.addEventListener('click', () => nextCard(L)));
   }
 
   function renderChal(L, eff) {
