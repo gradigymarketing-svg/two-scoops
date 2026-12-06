@@ -190,6 +190,10 @@
             ".write": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists() && auth.uid === $uid",
             ".validate": "newData.hasChildren(['streak','last','hearts']) && newData.child('streak').isNumber() && newData.child('hearts').isNumber() && newData.child('hearts').val() >= 0 && newData.child('hearts').val() <= 1000000 && newData.child('last').isString() && newData.child('last').val().length <= 10"
           }
+        },
+        "cards": {
+          ".read": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+          ".write": "auth != null && auth.token.email_verified === true && root.child('rooms').child($room).child('members').child(auth.uid).exists()"
         }
       }
     }
