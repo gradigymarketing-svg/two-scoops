@@ -17,6 +17,7 @@ import { mountPlan } from './views/plan.js';
 import { mountGhar } from './views/ghar.js';
 import { mountRewards } from './rewards.js';
 import { mountStories } from './views/stories.js';
+import { mountCards } from './views/cards.js';
 import { makeAward } from './xp.js';
 
 const S = {
@@ -141,6 +142,7 @@ const VIEWS = {
   ghar: mountGhar,
   rewards: mountRewards,
   stories: (el, ctx, rest) => mountStories(el, ctx, rest),
+  cards: (el, ctx) => mountCards(el, ctx),
   us: mountSettings,
 };
 function route() {
